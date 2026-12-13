@@ -210,6 +210,25 @@
       var d = new Date();
       s.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       p.appendChild(w); p.appendChild(b); p.appendChild(s);
+      if (who === 'bot') {
+        var pb = document.createElement('button');
+        pb.type = 'button';
+        pb.className = 'play-answer';
+        pb.textContent = t('playAnswer', '');
+        pb.setAttribute('aria-label', t('playAnswer', ''));
+        pb.addEventListener('click', function () {
+          say(t('voicePreparing', ''));
+          speakReply(text).then(function () {
+            if (!voiceFailed) say(t('voiceOk', ''));
+            voiceFailed = false;
+          }).catch(function () {
+            pb.textContent = t('voiceNoPlay', '');
+            pb.setAttribute('aria-label', t('voiceNoPlay', ''));
+            say(t('voiceNoPlay', ''), true);
+          });
+        });
+        p.appendChild(pb);
+      }
       var atBottom = (log.scrollHeight - log.scrollTop - log.clientHeight) < 40;
       log.appendChild(p);
       if (atBottom) log.scrollTop = log.scrollHeight;
