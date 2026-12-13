@@ -554,6 +554,7 @@
       }
       stopListening = function () {
         if (quietTimer) { clearTimeout(quietTimer); quietTimer = null; }
+        if (recorder.mr) { recStop(false); }
         try { rec.stop(); } catch (e3) {}
       };
       rec.onresult = function (e) {
@@ -590,12 +591,148 @@
           setTimeout(function () { try { rec.start(); } catch (e) {} }, 300);
         }
       };
-      function startListen() {
+      function startRecogniser() {
         finalText = '';
         try { rec.start(); } catch (e) { say(t('micDenied', ''), true); }
       }
+
+      /* ---- microphone: record a short file and let the server transcribe it.
+         The browser recogniser above is only a fallback: on Android Chrome it depends on the
+         Google speech service, and it fails without saying anything useful when that is missing. */
+      var recorder = { mr: null, stream: null, chunks: [], mime: '', ctx: null, analyser: null, started: 0, quiet: 0, heard: false, send: false, loop: 0 };
+
+      function recSupported() {
+        return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+      }
+
+      function pickRecMime() {
+        var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+        for (var i = 0; i < cands.length; i++) {
+          try { if (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch (e) {}
+        }
+        return '';
+      }
+
+      function abToB64(ab) {
+        var bytes = new Uint8Array(ab);
+        var out = '';
+        var step = 0x8000;
+        for (var i = 0; i < bytes.length; i += step) {
+          out += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+        }
+        return btoa(out);
+      }
+
+      function recTracksOff() {
+        if (recorder.stream) { try { recorder.stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} recorder.stream = null; }
+        if (recorder.ctx) { try { recorder.ctx.close(); } catch (e2) {} recorder.ctx = null; recorder.analyser = null; }
+        if (recorder.loop) { try { cancelAnimationFrame(recorder.loop); } catch (e3) {} recorder.loop = 0; }
+      }
+
+      function recStop(send) {
+        recorder.send = !!send;
+        if (!recorder.mr) return;
+        try { recorder.mr.stop(); } catch (e) {}
+      }
+
+      function recStart() {
+        if (busy || recorder.mr) return;
+        if (!recSupported()) { startRecogniser(); return; }
+        var mime = pickRecMime();
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+          recorder.stream = stream;
+          recorder.chunks = [];
+          recorder.heard = false;
+          recorder.quiet = 0;
+          recorder.started = Date.now();
+          recorder.send = false;
+          var mr;
+          try { mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e0) { mr = new MediaRecorder(stream); mime = ''; }
+          recorder.mr = mr;
+          recorder.mime = mime || mr.mimeType || 'audio/webm';
+          mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) recorder.chunks.push(ev.data); };
+          mr.onstop = function () {
+            var blob = new Blob(recorder.chunks, { type: recorder.mime });
+            var wantSend = recorder.send;
+            recorder.mr = null;
+            recorder.chunks = [];
+            recTracksOff();
+            setMic(false);
+            if (wantSend && blob.size > 1500) recSend(blob);
+            else if (wantSend) say(t('micHeardNothing', ''), true);
+          };
+          mr.start(200);
+          setMic(true);
+          say(t('micListening', ''));
+          recWatch(stream);
+        }).catch(function () {
+          setMic(false);
+          say(t('micDenied', ''), true);
+        });
+      }
+
+      function recWatch(stream) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ctx = new AC();
+          var src = ctx.createMediaStreamSource(stream);
+          var an = ctx.createAnalyser();
+          an.fftSize = 1024;
+          src.connect(an);
+          recorder.ctx = ctx;
+          recorder.analyser = an;
+          var buf = new Uint8Array(an.fftSize);
+          function tick() {
+            if (!recorder.mr) { try { ctx.close(); } catch (e) {} recorder.ctx = null; return; }
+            an.getByteTimeDomainData(buf);
+            var peak = 0;
+            for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i] - 128); if (v > peak) peak = v; }
+            var now = Date.now();
+            if (peak > 12) { recorder.heard = true; recorder.quiet = 0; }
+            else if (recorder.heard && !recorder.quiet) { recorder.quiet = now; }
+            var quietFor = recorder.quiet ? now - recorder.quiet : 0;
+            var total = now - recorder.started;
+            if ((recorder.heard && quietFor > 1100) || total > 20000 || (!recorder.heard && total > 6000)) {
+              recStop(true);
+              return;
+            }
+            recorder.loop = requestAnimationFrame(tick);
+          }
+          tick();
+        } catch (e4) {}
+      }
+
+      function recSend(blob) {
+        say(t('micSending', ''));
+        blob.arrayBuffer().then(function (ab) {
+          return fetchT(API + '/webhear', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ audio: abToB64(ab), mime: blob.type || recorder.mime || 'audio/webm', sid: sidFor(), call: inCall ? 1 : 0 }),
+            cache: 'no-store',
+            credentials: 'omit'
+          }, 45000);
+        }).then(function (r) {
+          if (r.status === 404) { var e = new Error('noroute'); e.code = 'noroute'; throw e; }
+          return r.json();
+        }).then(function (d) {
+          var heard = (d && d.text) ? String(d.text).trim() : '';
+          if (!heard) { say(t('micHeardNothing', ''), true); return; }
+          ask(heard);
+        }).catch(function (err) {
+          if (err && err.code === 'noroute') { say(t('micUnsupported', ''), true); return; }
+          say(t('micHeardNothing', ''), true);
+        });
+      }
+
+      function startListen() {
+        if (recSupported()) { recStart(); return; }
+        startRecogniser();
+      }
       if (mic) {
         mic.addEventListener('click', function () {
+          if (recorder.mr) { recStop(true); return; }
           if (listening) { rec.stop(); return; }
           if (callMode) { callMode = false; setCall(false); }
           startListen();
