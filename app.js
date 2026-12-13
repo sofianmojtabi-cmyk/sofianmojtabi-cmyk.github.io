@@ -58,12 +58,6 @@
     return fetch(url, opts).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw (done ? new Error('timeout') : e); });
   }
 
-  function buzz(pattern) {
-    try {
-      if (!navigator || typeof navigator.vibrate !== 'function') return false;
-      return navigator.vibrate(pattern);
-    } catch (e) { return false; }
-  }
 
   var localVoice = null;
   function speakLocal(line) {
@@ -168,10 +162,7 @@
     var pending = [];
     var speakIdle = null;
     var spokeAny = false;
-    var afterAnswer = null;
 
-    var inCall = false;
-    var callSid = null;
     var callHelpEl = document.getElementById('call-help');
     var callLive = document.getElementById('call-live');
     var callRing = document.getElementById('call-ring');
@@ -184,7 +175,6 @@
       if (callState.textContent !== label) callState.textContent = label;
       if (callRing && kind !== 'listen') callRing.style.setProperty('--lvl', kind === 'speak' ? '1' : '.62');
     }
-    var resumeListen = null;
     var stopListening = null;
 
     function announceOnce(msg) {
@@ -192,19 +182,18 @@
       statusEl.className = 'status';
       statusEl.setAttribute('aria-live', 'assertive');
       setTimeout(function () {
-        statusEl.setAttribute('aria-live', inCall ? 'off' : 'polite');
+        statusEl.setAttribute('aria-live', 'polite');
       }, 4000);
     }
 
     function sidFor() {
-      return (inCall && callSid) ? callSid : sid();
+      return sid();
     }
 
     function say(msg, isErr) {
       statusEl.textContent = msg;
       statusEl.className = 'status' + (isErr ? ' err' : '');
-      if (inCall) statusEl.setAttribute('aria-live', isErr ? 'assertive' : 'off');
-      else statusEl.setAttribute('aria-live', 'polite');
+      statusEl.setAttribute('aria-live', 'polite');
     }
 
     function add(who, label, text) {
@@ -296,7 +285,7 @@
       return fetchT(API + '/webvoice', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: String(text).slice(0, 1200), sid: sidFor(), call: inCall ? 1 : 0, stream: '1' }),
+        body: JSON.stringify({ text: String(text).slice(0, 1200), sid: sidFor(), call: 0, stream: '1' }),
         cache: 'no-store',
         credentials: 'omit'
       }, 120000).then(function (res) {
@@ -357,7 +346,7 @@
       return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: text, sid: sidFor(), stream: true, mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 }),
+        body: JSON.stringify({ text: text, sid: sidFor(), stream: true, mode: 'chat', call: 0 }),
         cache: 'no-store',
         credentials: 'omit'
       }, 20000).then(function (res) {
@@ -402,7 +391,7 @@
       return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: text, sid: sidFor(), mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 }),
+        body: JSON.stringify({ text: text, sid: sidFor(), mode: 'chat', call: 0 }),
         cache: 'no-store',
         credentials: 'omit'
       }, 15000).then(function (r) {
@@ -419,7 +408,7 @@
       box.value = '';
       say(t('thinking', '...'));
       setState('think');
-      if (!inCall) cue();
+      cue();
       askStream(text)
         .then(function (reply) {
           lastReply = reply;
@@ -466,16 +455,14 @@
           busy = false;
           sendBtn.disabled = false;
           var a = document.activeElement;
-          if (!inCall && (a === document.body || form.contains(a))) box.focus();
-          if (typeof afterAnswer === 'function') afterAnswer();
-          if (inCall && typeof resumeListen === 'function') resumeListen();
+          if (a === document.body || form.contains(a)) box.focus();
         });
     }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = (box.value || '').trim();
-      if (!v) { say(t('emptyWarn', ''), true); if (!inCall) box.focus(); return; }
+      if (!v) { say(t('emptyWarn', ''), true); box.focus(); return; }
       ask(v);
     });
 
@@ -506,8 +493,6 @@
       wipeBtn.addEventListener('click', function () {
         var ids = [];
         try { ids.push(sid()); } catch (e0) {}
-        if (callSid) ids.push(callSid);
-        if (inCall) { try { endCall(false); } catch (e1) {} }
         for (var wi = 0; wi < ids.length; wi++) {
           (function (one) {
             try {
@@ -543,16 +528,13 @@
     });
 
     var mic = document.getElementById('mic');
-    var callBtn = document.getElementById('call');
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR && (mic || callBtn)) {
+    if (SR && mic) {
       var rec = new SR();
       rec.lang = document.documentElement.getAttribute('lang') || 'ar-MA';
       rec.interimResults = true;
       rec.continuous = true;
       var listening = false;
-      var callRetries = 0;
-      var callMode = false;
       var finalText = '';
 
       function setMic(on) {
@@ -565,118 +547,14 @@
         mic.setAttribute('aria-pressed', on ? 'true' : 'false');
         mic.textContent = on ? t('micStop', 'Stop') : t('mic', 'Speak');
       }
-      var isolated = [];
-      function hideForCall(el) {
-        if (!el || el.getAttribute('aria-hidden') === 'true') return;
-        isolated.push(el);
-        el.setAttribute('aria-hidden', 'true');
-      }
-      function callIsolate(on) {
-        if (!on) {
-          for (var ri = 0; ri < isolated.length; ri++) { try { isolated[ri].removeAttribute('aria-hidden'); } catch (e) {} }
-          isolated = [];
-          return;
-        }
-        var btn = callBtn;
-        if (!btn) return;
-        var path = [];
-        var n = btn;
-        while (n && n !== document.body) { path.unshift(n); n = n.parentElement; }
-        var cur = document.body;
-        for (var i = 0; i < path.length; i++) {
-          var next = path[i];
-          var kids = cur.children;
-          for (var k = 0; k < kids.length; k++) { if (kids[k] !== next) hideForCall(kids[k]); }
-          cur = next;
-        }
-      }
-
-      function callQuiet(on) {
-        var ms = document.getElementById('mic-state');
-        var targets = [statusEl, ms];
-        for (var qi = 0; qi < targets.length; qi++) {
-          var el = targets[qi];
-          if (!el) continue;
-          if (on) {
-            el.setAttribute('aria-live', 'off');
-            el.setAttribute('role', 'presentation');
-            el.setAttribute('aria-atomic', 'false');
-          } else {
-            el.setAttribute('aria-live', 'polite');
-            el.setAttribute('role', 'status');
-          }
-        }
-      }
-
-      function setCall(on) {
-        inCall = on;
-        callQuiet(on);
-        if (callHelpEl) callHelpEl.hidden = !on;
-        if (callLive) callLive.hidden = !on;
-        if (statusEl) statusEl.setAttribute('aria-live', on ? 'off' : 'polite');
-        if (!callBtn) return;
-        var label = on ? t('callEnd', 'End call') : t('callLabel', 'Voice call');
-        callBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        callBtn.textContent = label;
-        callBtn.setAttribute('aria-label', label);
-        if (on) document.body.classList.add('incall');
-        else document.body.classList.remove('incall');
-      }
       if (mic) mic.hidden = false;
-      if (callBtn) callBtn.hidden = false;
-
-      function isHangup(text) {
-        var s = String(text || '')
-          .replace(/[\u064B-\u0652\u0640]/g, '')
-          .replace(/[.,!?؟؛;:\u060C]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        if (!s) return false;
-        var words = s.split(' ');
-        if (words.length > 3) return false;
-        var exact = ['قطع الاتصال', 'قطع اتصال', 'قطع', 'سالا', 'سالى', 'حبس', 'وقف', 'سالا الاتصال', 'قطع الاتصال دابا', 'قطع الاتصال عافاك'];
-        for (var i = 0; i < exact.length; i++) { if (s === exact[i]) return true; }
-        if (words.length <= 3 && (s.indexOf('قطع الاتصال') === 0 || s.indexOf('قطع اتصال') === 0)) return true;
-        return false;
-      }
-
-      function endCall(byVoice) {
-        callMode = false;
-        callRetries = 0;
-        callPaused = false;
-        releaseWake();
-        setMediaSession(false);
-        callSid = null;
-        setCall(false);
-        stopRing();
-        try { rec.abort(); } catch (e) {}
-        try { rec.stop(); } catch (e) {}
-        if (recorder.mr) { recStop(false); }
-        listening = false;
-        setMic(false);
-        try { audio.pause(); } catch (e) {}
-        pending.length = 0;
-        speechActive = false;
-        spokeAny = false;
-        stopMeter();
-        buzz(250);
-        announceOnce(t('callEnded', ''));
-      }
 
       rec.onstart = function () {
         listening = true;
         setMic(true);
-        buzz(60);
-        try { startMeter(); } catch (e0) {}
         say(t('micListening', ''));
       };
       var quietTimer = null;
-      function armQuiet() {
-        if (quietTimer) clearTimeout(quietTimer);
-        quietTimer = setTimeout(function () {
-          if (listening) { try { rec.stop(); } catch (e2) {} }
-        }, 800);
-      }
       stopListening = function () {
         if (quietTimer) { clearTimeout(quietTimer); quietTimer = null; }
         if (recorder.mr) { recStop(false); }
@@ -689,39 +567,19 @@
           if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
         }
         say(t('micHeard', '') + (finalText || partial));
-        if (callMode) armQuiet();
       };
       rec.onerror = function (ev) {
         listening = false;
         setMic(false);
-        try { stopMeter(); } catch (e8) {}
         var code = ev && ev.error;
-        if (callMode) {
-          /* Inside a call the page must never end the call by itself. A microphone error is
-             retried quietly, and if it keeps failing the call stays open so he can hang up. */
-          say(code === 'not-allowed' || code === 'service-not-allowed' ? t('micDenied', '') : t('micUnsupported', ''), true);
-          if (callRetries < 6) {
-            callRetries++;
-            setTimeout(function () {
-              if (callMode && !busy && !listening) { try { rec.start(); } catch (e) {} }
-            }, code === 'not-allowed' || code === 'service-not-allowed' ? 2000 : 600);
-          }
-          return;
-        }
         say(code === 'not-allowed' ? t('micDenied', '') : t('micUnsupported', ''), true);
       };
       rec.onend = function () {
         listening = false;
         setMic(false);
-        try { stopMeter(); } catch (e9) {}
         var v = (finalText || '').trim();
         finalText = '';
-        if (v && callMode && isHangup(v)) { endCall(true); return; }
-        if (speechActive) { if (callMode) { setTimeout(function () { try { rec.start(); } catch (e4) {} }, 400); } return; }
-        if (v || (callMode && !busy)) { box.value = v; ask(v); return; }
-        if (callMode && !busy) {
-          setTimeout(function () { try { rec.start(); } catch (e) {} }, 300);
-        }
+        if (v) { box.value = v; ask(v); }
       };
       function startRecogniser() {
         finalText = '';
@@ -796,8 +654,7 @@
           };
           mr.start(200);
           setMic(true);
-          buzz(60);
-          if (mic) { mic.textContent = t('micOn', ''); mic.setAttribute('aria-label', t('micOn', '')); }
+            if (mic) { mic.textContent = t('micOn', ''); mic.setAttribute('aria-label', t('micOn', '')); }
           say(t('micListening', ''));
           recWatch(stream);
         }).catch(function () {
@@ -844,7 +701,7 @@
           return fetchT(API + '/webhear', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ audio: abToB64(ab), mime: blob.type || recorder.mime || 'audio/webm', sid: sidFor(), call: inCall ? 1 : 0 }),
+            body: JSON.stringify({ audio: abToB64(ab), mime: blob.type || recorder.mime || 'audio/webm', sid: sidFor(), call: 0 }),
             cache: 'no-store',
             credentials: 'omit'
           }, 45000);
@@ -866,12 +723,6 @@
         });
       }
 
-      function startListen() {
-        if (!callMode) return;
-        if (recSupported()) { recStart(); return; }
-        if (window.SpeechRecognition || window.webkitSpeechRecognition) { startRecogniser(); return; }
-        say(t('micUnsupported', ''), true);
-      }
       if (mic) {
         mic.addEventListener('click', function () {
           if (recorder.mr) { recStop(true); return; }
@@ -881,192 +732,9 @@
           say(t('micUnsupported', ''), true);
         });
       }
-      var ringTimer = null;
-      function stopRing() {
-        if (ringTimer) { clearTimeout(ringTimer); ringTimer = null; }
-      }
-      function unlockAudio() {
-        try {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) {
-            if (!cueCtx) cueCtx = new AC();
-            if (cueCtx.state === 'suspended') cueCtx.resume();
-            var b = cueCtx.createBuffer(1, 1, 22050);
-            var s = cueCtx.createBufferSource();
-            s.buffer = b; s.connect(cueCtx.destination); s.start(0);
-          }
-        } catch (e) {}
-      }
 
-      var meter = { active: false, ctx: null, analyser: null, stream: null, lastLoud: 0, spoke: false };
-
-      function startMeter() {
-        if (meter.active || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          meter.ctx = new AC();
-          var src = meter.ctx.createMediaStreamSource(stream);
-          meter.analyser = meter.ctx.createAnalyser();
-          meter.analyser.fftSize = 512;
-          src.connect(meter.analyser);
-          meter.stream = stream;
-          meter.active = true;
-          loop();
-        }).catch(function () {});
-      }
-
-      function stopMeter() {
-        meter.active = false;
-        if (meter.stream) { try { meter.stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
-        if (meter.ctx) { try { meter.ctx.close(); } catch (e2) {} }
-        meter.ctx = null; meter.analyser = null; meter.stream = null;
-      }
-
-      function loop() {
-        if (!meter.active) return;
-        var buf = new Uint8Array(meter.analyser.fftSize);
-        meter.analyser.getByteTimeDomainData(buf);
-        var peak = 0;
-        for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i] - 128); if (v > peak) peak = v; }
-        var loud = peak > 14;
-        if (callRing && !speechActive) callRing.style.setProperty('--lvl', String(0.72 + Math.min(peak, 60) / 160));
-        var now = performance.now();
-        if (loud) {
-          meter.lastLoud = now;
-          meter.spoke = true;
-          setState('listen');
-        } else if (meter.spoke && now - meter.lastLoud > 180 && !speechActive && !busy) {
-          meter.spoke = false;
-          if (typeof stopListening === 'function') stopListening();
-        }
-        requestAnimationFrame(loop);
-      }
-
-      var wakeLock = null;
-      var callPaused = false;
-      function acquireWake() {
-        try {
-          if (!navigator.wakeLock || !navigator.wakeLock.request) return;
-          navigator.wakeLock.request('screen').then(function (lock) {
-            wakeLock = lock;
-            lock.addEventListener('release', function () { wakeLock = null; });
-          }).catch(function () {});
-        } catch (e) {}
-      }
-      function releaseWake() {
-        try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
-      }
-      function setMediaSession(on) {
-        try {
-          if (!navigator.mediaSession) return;
-          if (on) {
-            if (window.MediaMetadata) {
-              navigator.mediaSession.metadata = new MediaMetadata({
-                title: 'استهلاك بلا ما تستهلك',
-                artist: 'مساعد مغربي'
-              });
-            }
-            navigator.mediaSession.playbackState = 'playing';
-            navigator.mediaSession.setActionHandler('pause', function () { try { endCall(false); } catch (e) {} });
-            navigator.mediaSession.setActionHandler('stop', function () { try { endCall(false); } catch (e) {} });
-          } else {
-            navigator.mediaSession.metadata = null;
-            navigator.mediaSession.playbackState = 'none';
-          }
-        } catch (e2) {}
-      }
-
-      function beginCall() {
-        callMode = true;
-        callRetries = 0;
-        callPaused = false;
-        acquireWake();
-        setMediaSession(true);
-        callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-        setCall(true);
-        say(t('callStarting', ''));
-        buzz([120, 90, 120]);
-        unlockAudio();
-        var greetText = t('callGreet', '');
-        var greetReady = (greetText && !deviceVoice) ? voiceRequest(greetText).then(function (r) {
-          var ct = r.headers.get('content-type') || '';
-          if (ct.indexOf('audio') === 0) return r.blob();
-          return null;
-        }).catch(function () { return null; }) : (greetText ? 'device' : null);
-        if (!greetReady) { startListen(); return; }
-        greetReady.then(function (blob) {
-          if (!callMode) return;
-          if (blob === 'device') {
-            return deviceSpeak(greetText).then(function () { if (callMode) startListen(); });
-          }
-          if (blob) { pending.push({ blob: blob }); if (!speechActive) speakQueue(); }
-          return drained().then(function () { if (callMode) startListen(); });
-        }).catch(function () { if (callMode) startListen(); });
-      }
-      if (callBtn) {
-        callBtn.addEventListener('click', function () {
-          if (callMode) {
-            endCall(false);
-            return;
-          }
-          beginCall();
-        });
-      }
-      audio.addEventListener('ended', function () {
-        if (speechActive || busy) return;
-        if (callMode) setTimeout(function () { try { rec.start(); } catch (e) {} }, 300);
-      });
-      resumeListen = function () {
-        if (!callMode || listening || busy) return;
-        setTimeout(function () { if (callMode && !listening && !busy) { try { rec.start(); } catch (e) {} } }, 300);
-      };
-      afterAnswer = function () {
-        if (callMode && !listening) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
-      };
-      document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible') {
-          if (!callMode) return;
-          acquireWake();
-          if (callPaused) {
-            callPaused = false;
-            var ms = document.getElementById('mic-state');
-            if (ms) { ms.setAttribute('aria-live', 'polite'); ms.setAttribute('role', 'status'); }
-            announceOnce(t('callResume', ''));
-            setTimeout(function () { if (callMode) callQuiet(true); }, 4000);
-            setTimeout(function () { if (callMode && !listening && !busy && !recorder.mr) startListen(); }, 1500);
-            return;
-          }
-          if (!listening && !busy && !recorder.mr) startListen();
-        } else if (callMode) {
-          callPaused = true;
-          try { rec.abort(); } catch (e1) {}
-          try { rec.stop(); } catch (e2) {}
-          if (recorder.mr) recStop(false);
-          listening = false;
-          setMic(false);
-        }
-      });
-
-      if (location.search.indexOf('call=1') !== -1 && callBtn) {
-        callBtn.setAttribute('data-ready', '1');
-        setTimeout(function () { try { callBtn.focus(); } catch (e) {} }, 60);
-      }
     }  }
 
-  (function () {
-    var btn = document.getElementById('call');
-    if (!btn) return;
-    if (window.SpeechRecognition || window.webkitSpeechRecognition) return;
-    btn.hidden = false;
-    btn.addEventListener('click', function () {
-      var s = document.getElementById('status');
-      var node = document.getElementById('i18n');
-      var S2 = {};
-      try { S2 = JSON.parse(node.textContent); } catch (e) {}
-      if (s) { s.textContent = S2.noSR || ''; s.className = 'status err'; }
-    });
-  })();
 
   var playButtons = document.querySelectorAll('[data-play-audio]');
   for (var i = 0; i < playButtons.length; i++) {

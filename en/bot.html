@@ -31,70 +31,51 @@
 <meta name="twitter:image" content="https://sofianmojtabi-cmyk.github.io/assets/share-v2.png">
 <link rel="icon" href="/assets/avatar.png">
 <link rel="apple-touch-icon" href="/assets/avatar.png">
-<link rel="stylesheet" href="/style.fde27f61.css">
+<link rel="stylesheet" href="/style.e1136c64.css">
 
 </head>
-<body>
+<body class="app-body">
 <a class="skip" href="#main">Skip to the main text</a>
+<div class="app-bar">
+  <a class="app-brand" href="/en/">استهلاك بلا ما تستهلك</a>
+  <span class="app-bar-right">
+    <a class="app-info" href="/en/company.html">About</a>
+        <div class="langs">
+      <select class="langsel" aria-label="Language" data-current="/en/bot.html" data-lang="en">
+        <option value="/bot.html" lang="ar-MA">الدارجة</option>
+        <option value="/ar/bot.html" lang="ar">العربية</option>
+        <option value="/en/bot.html" lang="en" selected>English</option>
+      </select>
+    </div>
+  </span>
+</div>
+<main id="main" tabindex="-1" class="app-main">
 
-<header class="site-head slim">
-  <div class="wrap head-row">
-    <a class="brand-link" href="/en/" aria-label="استهلاك بلا ما تستهلك">
-      <img class="brand-img" src="/assets/logo-compact.png" alt="" width="1200" height="244">
-    </a>
-  </div>
-</header>
-
-<main id="main" tabindex="-1">
-
-  <section aria-labelledby="chat-title">
-    <div class="wrap chat-wrap">
-      <h1 id="chat-title">Chat with مساعد مغربي</h1>
-      <p class="chat-lede">Write your message in the box below, then press «send».</p>
-
-      <div class="callbar">
-        <button type="button" id="call" aria-pressed="false" aria-describedby="call-help" hidden>Voice call</button>
-        <div class="call-live" id="call-live" hidden aria-hidden="true">
-          <div class="call-ring" id="call-ring"><span></span></div>
-          <p class="call-state" id="call-state">Listening</p>
-        </div>
-        <p class="call-help" id="call-help" hidden>To end the call, press "End call", or say it out loud: End call.</p>
-      <p class="sample-row">
-        <button class="alt" type="button" data-play-audio="sample-audio">Hear how مساعد مغربي answers</button>
-        <span class="note">A recording, not live.</span>
-      </p>
-      <audio id="sample-audio" controls preload="none" aria-label="Recording: مساعد مغربي answering a question">
-        <source src="/assets/sample-company5.ogg?v=1" type="audio/ogg">
-        <source src="/assets/sample-company5.mp3?v=1" type="audio/mpeg">
-      </audio>
-        <p class="callnote">To end the call, press "End call", or say it out loud: End call.</p>
-      </div>
+  <section class="app" aria-labelledby="chat-title">
+    <div class="chat-wrap">
+      <h1 id="chat-title" class="app-title">Chat with مساعد مغربي</h1>
 
       <div class="log" id="log" role="log" aria-live="off" aria-relevant="additions text" aria-label="Conversation with مساعد مغربي">
         <p class="msg bot"><span class="who">مساعد مغربي</span><span class="body">Welcome. I am مساعد مغربي, from استهلاك بلا ما تستهلك. Write what you want.</span></p>
       </div>
 
       <form class="chat" id="chat-form" novalidate>
-        <label for="text">Your message</label>
-        <textarea id="text" name="text" rows="3" maxlength="600" required aria-describedby="chat-hint"></textarea>
-        <p id="chat-hint" class="door-note">You can write in Darija, Arabic or English.</p>
+        <label for="text" class="app-label">Your message</label>
+        <textarea id="text" name="text" rows="2" maxlength="600" required aria-describedby="chat-hint"></textarea>
         <div class="row">
           <button type="submit" id="send">Send message</button>
           <button type="button" class="alt" id="mic" aria-pressed="false" hidden>Speak to it</button>
           <button type="button" class="alt" id="replay" disabled>Replay the answer</button>
           <button type="button" class="alt" id="stop" disabled>Stop the audio</button>
-          <button type="button" class="alt" id="voice-mode" aria-pressed="false">Device voice</button>
-          <button type="button" class="alt" id="wipe">Clear the conversation</button>
         </div>
         <p class="status" id="status" role="status" aria-live="polite"></p>
         <p class="mic-state" id="mic-state" role="status" aria-live="polite">The microphone is closed now.</p>
-        <p class="privacy" id="mic-help">If you see a message that the microphone is blocked, open the lock beside the address, allow the microphone, then press "Speak to it" again.</p>
-        <p class="privacy" id="privacy">The microphone opens only when you press "Speak to it" or start a call, so it can hear your question. Your question is sent to the service to answer it and is kept for one day, then dropped. To remove it now, press "Clear the conversation".</p>
+        <p id="chat-hint" class="door-note">You can write in Darija, Arabic or English.</p>
       </form>
 
       <audio id="audio" controls hidden aria-label="The answer, spoken"></audio>
 
-      <details class="howto">
+      <details class="more">
         <summary>How to use it with a screen reader</summary>
         <ul class="plain">
           <li>The writing box is labelled «رسالتك» (your message); press on it to type.</li>
@@ -104,31 +85,25 @@
           <li>The stop button stops the audio whenever you want.</li>
         </ul>
         <p>مساعد مغربي speaks Darija, Arabic and English.</p>
+        <p class="sample-row">
+          <button class="alt" type="button" data-play-audio="sample-audio">Hear how مساعد مغربي answers</button>
+          <span class="note">A recording, not live.</span>
+        </p>
+        <audio id="sample-audio" controls preload="none" aria-label="Recording: مساعد مغربي answering a question">
+          <source src="/assets/sample-company5.ogg?v=1" type="audio/ogg">
+          <source src="/assets/sample-company5.mp3?v=1" type="audio/mpeg">
+        </audio>
+        <p class="privacy" id="mic-help">If you see a message that the microphone is blocked, open the lock beside the address, allow the microphone, then press "Speak to it" again.</p>
+        <p class="privacy" id="privacy">The microphone opens only when you press "Speak to it" or start a call, so it can hear your question. Your question is sent to the service to answer it and is kept for one day, then dropped. To remove it now, press "Clear the conversation".</p>
+        <p class="row"><button type="button" class="alt" id="voice-mode" aria-pressed="false">Device voice</button>
+        <button type="button" class="alt" id="wipe">Clear the conversation</button></p>
       </details>
     </div>
   </section>
 
 </main>
-
-<footer>
-<nav class="wrap foot-langs" aria-label="Language">
-    <div class="langs">
-      <select class="langsel" aria-label="Language" data-current="/en/bot.html" data-lang="en">
-        <option value="/bot.html" lang="ar-MA">الدارجة</option>
-        <option value="/ar/bot.html" lang="ar">العربية</option>
-        <option value="/en/bot.html" lang="en" selected>English</option>
-      </select>
-    </div>
-</nav>
-  <div class="wrap">
-    <p>Built by <strong>Sofian X Power</strong> — Morocco, 2026.</p>
-    <p class="build">إصدار 75 · Build 75</p>
-    <p><a href="/en/bot.html">Chat with مساعد مغربي</a> · <a href="/en/start.html">Start</a> · <a href="/en/company.html">Company</a> · <a href="https://t.me/soufiane_x_power_bot">Telegram</a></p>
-  </div>
-</footer>
-
 <script src="/lang.78f1c3a1.js"></script>
 <script id="i18n" type="application/json">{"thinking": "Answering…", "answered": "The answer arrived.", "answeredBusy": "The answer arrived, but it was a little busy.", "voiceOk": "The answer arrived. You can play it again.", "voiceFail": "The answer is written above, but the voice did not work just now. You can press replay.", "netFail": "I could not reach مساعد مغربي. Check the internet and try again.", "emptyWarn": "Write a message before sending.", "replaying": "Replaying…", "replayed": "Here it is.", "replayFail": "I could not replay the audio now.", "stopped": "Audio stopped.", "preparing": "Preparing…", "ready": "Here it is.", "speakFail": "The audio did not work just now. Try again in a moment.", "mic": "Speak to it", "micListening": "Listening… speak now.", "micStop": "Stop listening", "micDenied": "I could not reach the microphone. Allow the permission, or type in the box.", "micUnsupported": "This browser has no speech recognition. Type in the box instead.", "micHeard": "I heard:", "voiceNote": "This is not a phone call.", "callLabel": "Voice call", "callEnd": "End call", "callStarting": "Connecting…", "callEnded": "The call ended.", "callNote": "To end the call, press \"End call\", or say it out loud: End call.", "voiceTap": "The answer is ready. Press replay.", "callConnected": "Connected. If you want to end the call, say it in your voice: End call. Or press the button.", "sample_btn": "Hear how مساعد مغربي answers", "sample_note": "A recording, not live.", "sample_audio": "Recording: مساعد مغربي answering a question", "voiceUnavailable": "The voice is not available right now. The answer is written above.", "tooMany": "I could not answer just now. Try again in a moment.", "voicePreparing": "Preparing the voice…", "micNeeded": "The microphone must be allowed for a call to work. Allow it in Chrome settings, then press «Voice call».", "youLabel": "You", "wipeDone": "The conversation is cleared from this page.", "micSending": "Listening… turning the sound into text.", "micHeardNothing": "I heard nothing. Press \"Speak to it\" again and talk.", "micHelp": "If you see a message that the microphone is blocked, open the lock beside the address, allow the microphone, then press \"Speak to it\" again.", "micRepeat": "I did not catch that well. Say it again.", "micOpen": "The microphone is open now. Speak.", "micClosed": "The microphone is closed now.", "callGreet": "Hello. I am مساعد مغربي. Speak, and I am listening.", "voiceMode": "Device voice", "voiceModeOn": "Device voice is on. Answers come at once.", "voiceModeOff": "Her voice sounds better, but it arrives a little slower.", "micOn": "Listening", "callResume": "The call paused for a moment. You can carry on now."}</script>
-<script src="/app.f7e8c3c2.js"></script>
+<script src="/app.1cfbf2da.js"></script>
 </body>
 </html>

@@ -31,70 +31,51 @@
 <meta name="twitter:image" content="https://sofianmojtabi-cmyk.github.io/assets/share-v2.png">
 <link rel="icon" href="/assets/avatar.png">
 <link rel="apple-touch-icon" href="/assets/avatar.png">
-<link rel="stylesheet" href="/style.fde27f61.css">
+<link rel="stylesheet" href="/style.e1136c64.css">
 
 </head>
-<body>
+<body class="app-body">
 <a class="skip" href="#main">تجاوز إلى النص الرئيسي</a>
+<div class="app-bar">
+  <a class="app-brand" href="/ar/">استهلاك بلا ما تستهلك</a>
+  <span class="app-bar-right">
+    <a class="app-info" href="/ar/company.html">المعلومات</a>
+        <div class="langs">
+      <select class="langsel" aria-label="اللغة" data-current="/ar/bot.html" data-lang="ar">
+        <option value="/bot.html" lang="ar-MA">الدارجة</option>
+        <option value="/ar/bot.html" lang="ar" selected>العربية</option>
+        <option value="/en/bot.html" lang="en">English</option>
+      </select>
+    </div>
+  </span>
+</div>
+<main id="main" tabindex="-1" class="app-main">
 
-<header class="site-head slim">
-  <div class="wrap head-row">
-    <a class="brand-link" href="/ar/" aria-label="استهلاك بلا ما تستهلك">
-      <img class="brand-img" src="/assets/logo-compact.png" alt="" width="1200" height="244">
-    </a>
-  </div>
-</header>
-
-<main id="main" tabindex="-1">
-
-  <section aria-labelledby="chat-title">
-    <div class="wrap chat-wrap">
-      <h1 id="chat-title">محادثة مساعد مغربي</h1>
-      <p class="chat-lede">اكتب رسالتك في الصندوق أدناه، ثم اضغط «أرسل».</p>
-
-      <div class="callbar">
-        <button type="button" id="call" aria-pressed="false" aria-describedby="call-help" hidden>مكالمة صوتية</button>
-        <div class="call-live" id="call-live" hidden aria-hidden="true">
-          <div class="call-ring" id="call-ring"><span></span></div>
-          <p class="call-state" id="call-state">أسمعك</p>
-        </div>
-        <p class="call-help" id="call-help" hidden>إن أردت قطع الاتصال، اضغط «قطع الاتصال»، أو قلها بصوتك: قطع الاتصال.</p>
-      <p class="sample-row">
-        <button class="alt" type="button" data-play-audio="sample-audio">اسمع كيف يجيب مساعد مغربي</button>
-        <span class="note">تسجيل، لا مباشر.</span>
-      </p>
-      <audio id="sample-audio" controls preload="none" aria-label="تسجيل صوتي: مساعد مغربي يجيب على سؤال">
-        <source src="/assets/sample-company5.ogg?v=1" type="audio/ogg">
-        <source src="/assets/sample-company5.mp3?v=1" type="audio/mpeg">
-      </audio>
-        <p class="callnote">إن أردت قطع الاتصال، اضغط «قطع الاتصال»، أو قلها بصوتك: قطع الاتصال.</p>
-      </div>
+  <section class="app" aria-labelledby="chat-title">
+    <div class="chat-wrap">
+      <h1 id="chat-title" class="app-title">محادثة مساعد مغربي</h1>
 
       <div class="log" id="log" role="log" aria-live="off" aria-relevant="additions text" aria-label="المحادثة مع مساعد مغربي">
         <p class="msg bot"><span class="who">مساعد مغربي</span><span class="body">أهلًا بك. أنا مساعد مغربي، من استهلاك بلا ما تستهلك. اكتب لي ما تريد.</span></p>
       </div>
 
       <form class="chat" id="chat-form" novalidate>
-        <label for="text">رسالتك</label>
-        <textarea id="text" name="text" rows="3" maxlength="600" required aria-describedby="chat-hint"></textarea>
-        <p id="chat-hint" class="door-note">تستطيع الكتابة بالدارجة، أو بالعربية، أو بالإنجليزية.</p>
+        <label for="text" class="app-label">رسالتك</label>
+        <textarea id="text" name="text" rows="2" maxlength="600" required aria-describedby="chat-hint"></textarea>
         <div class="row">
           <button type="submit" id="send">أرسل الرسالة</button>
           <button type="button" class="alt" id="mic" aria-pressed="false" hidden>تحدّث معه</button>
           <button type="button" class="alt" id="replay" disabled>أعد سماع الجواب</button>
           <button type="button" class="alt" id="stop" disabled>أوقف الصوت</button>
-          <button type="button" class="alt" id="voice-mode" aria-pressed="false">صوت الهاتف</button>
-          <button type="button" class="alt" id="wipe">امسح المحادثة</button>
         </div>
         <p class="status" id="status" role="status" aria-live="polite"></p>
         <p class="mic-state" id="mic-state" role="status" aria-live="polite">الميكروفون مغلق الآن.</p>
-        <p class="privacy" id="mic-help">إن ظهرت لك رسالة أن الميكروفون مسدود، افتح رمز القفل بجانب العنوان واسمح بالميكروفون، ثم اضغط «تحدّث معه» من جديد.</p>
-        <p class="privacy" id="privacy">لا يُفتح الميكروفون إلا حين تضغط «تحدّث معه» أو تبدأ مكالمة، ليسمع سؤالك. يُرسَل سؤالك إلى الخادم ليجيبك، ويُحفظ يوماً واحداً ثم يُحذف تلقائياً. وإن أردت حذفه الآن، اضغط «امسح المحادثة».</p>
+        <p id="chat-hint" class="door-note">تستطيع الكتابة بالدارجة، أو بالعربية، أو بالإنجليزية.</p>
       </form>
 
       <audio id="audio" controls hidden aria-label="الجواب بصوت"></audio>
 
-      <details class="howto">
+      <details class="more">
         <summary>كيف تستعملها بقارئ الشاشة</summary>
         <ul class="plain">
           <li>صندوق الكتابة اسمه «رسالتك»، اضغط عليه لتكتب.</li>
@@ -104,31 +85,25 @@
           <li>زر «أوقف الصوت» يوقف التسجيل متى شئت.</li>
         </ul>
         <p>مساعد مغربي يتحدث بالدارجة، وبالعربية، وبالإنجليزية.</p>
+        <p class="sample-row">
+          <button class="alt" type="button" data-play-audio="sample-audio">اسمع كيف يجيب مساعد مغربي</button>
+          <span class="note">تسجيل، لا مباشر.</span>
+        </p>
+        <audio id="sample-audio" controls preload="none" aria-label="تسجيل صوتي: مساعد مغربي يجيب على سؤال">
+          <source src="/assets/sample-company5.ogg?v=1" type="audio/ogg">
+          <source src="/assets/sample-company5.mp3?v=1" type="audio/mpeg">
+        </audio>
+        <p class="privacy" id="mic-help">إن ظهرت لك رسالة أن الميكروفون مسدود، افتح رمز القفل بجانب العنوان واسمح بالميكروفون، ثم اضغط «تحدّث معه» من جديد.</p>
+        <p class="privacy" id="privacy">لا يُفتح الميكروفون إلا حين تضغط «تحدّث معه» أو تبدأ مكالمة، ليسمع سؤالك. يُرسَل سؤالك إلى الخادم ليجيبك، ويُحفظ يوماً واحداً ثم يُحذف تلقائياً. وإن أردت حذفه الآن، اضغط «امسح المحادثة».</p>
+        <p class="row"><button type="button" class="alt" id="voice-mode" aria-pressed="false">صوت الهاتف</button>
+        <button type="button" class="alt" id="wipe">امسح المحادثة</button></p>
       </details>
     </div>
   </section>
 
 </main>
-
-<footer>
-<nav class="wrap foot-langs" aria-label="اللغة">
-    <div class="langs">
-      <select class="langsel" aria-label="اللغة" data-current="/ar/bot.html" data-lang="ar">
-        <option value="/bot.html" lang="ar-MA">الدارجة</option>
-        <option value="/ar/bot.html" lang="ar" selected>العربية</option>
-        <option value="/en/bot.html" lang="en">English</option>
-      </select>
-    </div>
-</nav>
-  <div class="wrap">
-    <p>تطوير <strong>Sofian X Power</strong> — المغرب، ٢٠٢٦.</p>
-    <p class="build">إصدار 75 · Build 75</p>
-    <p><a href="/ar/bot.html">محادثة مع مساعد مغربي</a> · <a href="/ar/start.html">ابدأ</a> · <a href="/ar/company.html">الشركة</a> · <a href="https://t.me/soufiane_x_power_bot">Telegram</a></p>
-  </div>
-</footer>
-
 <script src="/lang.78f1c3a1.js"></script>
 <script id="i18n" type="application/json">{"thinking": "أجيب…", "answered": "وصل الجواب.", "answeredBusy": "وصل الجواب، لكن كان مشغولًا قليلًا.", "voiceOk": "وصل الجواب. يمكنك إعادة سماعه.", "voiceFail": "الجواب مكتوب أعلاه، لكن الصوت لم يعمل الآن. يمكنك الضغط على «أعد سماع الجواب».", "netFail": "لم أصل إلى مساعد مغربي. تحقق من الإنترنت وحاول مرة أخرى.", "emptyWarn": "اكتب رسالة قبل الإرسال.", "replaying": "أعيد…", "replayed": "ها هو.", "replayFail": "لم أستطع إعادة الصوت الآن.", "stopped": "أوقفت الصوت.", "preparing": "أُهيّئ…", "ready": "ها هو.", "speakFail": "الصوت لم يعمل الآن. حاول بعد قليل.", "mic": "تحدّث معه", "micListening": "أسمعك… تحدّث الآن.", "micStop": "أوقف الاستماع", "micDenied": "لم أصل إلى الميكروفون. اسمح بالإذن، أو اكتب في الصندوق.", "micUnsupported": "المتصفح لا يدعم التعرف على الصوت. اكتب في الصندوق.", "micHeard": "سمعتك:", "voiceNote": "هذا ليس مكالمة هاتفية.", "callLabel": "مكالمة صوتية", "callEnd": "قطع الاتصال", "callStarting": "أُهيّئ…", "callEnded": "انتهت المكالمة.", "callNote": "إن أردت قطع الاتصال، اضغط «قطع الاتصال»، أو قلها بصوتك: قطع الاتصال.", "voiceTap": "الجواب جاهز. اضغط «أعد سماع الجواب».", "callConnected": "متصل. إذا أردت قطع الاتصال، قلها بصوتك: قطع الاتصال. أو اضغط على الزر.", "sample_btn": "اسمع كيف يجيب مساعد مغربي", "sample_note": "تسجيل، لا مباشر.", "sample_audio": "تسجيل صوتي: مساعد مغربي يجيب على سؤال", "voiceUnavailable": "الصوت غير متوفر الآن. الجواب مكتوب أعلاه.", "tooMany": "لم أستطع الجواب الآن. حاول بعد قليل.", "voicePreparing": "الصوت يُهيّأ…", "micNeeded": "يجب السماح بالميكروفون لتشتغل المكالمة. افتح إعدادات Chrome واسمح بالميكروفون، ثم اضغط «مكالمة صوتية».", "youLabel": "أنت", "wipeDone": "مُسحت المحادثة من هذه الصفحة.", "micSending": "أسمعك… أحوّل الصوت إلى نص.", "micHeardNothing": "لم أسمع شيئاً. اضغط «تحدّث معه» مرة أخرى وتحدّث.", "micHelp": "إن ظهرت لك رسالة أن الميكروفون مسدود، افتح رمز القفل بجانب العنوان واسمح بالميكروفون، ثم اضغط «تحدّث معه» من جديد.", "micRepeat": "لم أفهم جيداً. أعد قولها.", "micOpen": "الميكروفون مفتوح الآن. تحدّث.", "micClosed": "الميكروفون مغلق الآن.", "callGreet": "أهلاً بك. أنا مساعد مغربي. تحدّث وأنا أسمعك.", "voiceMode": "صوت الهاتف", "voiceModeOn": "صوت الهاتف مفعّل. الجواب يأتي سريعاً.", "voiceModeOff": "صوتها أجمل، لكنه يأتي أبطأ قليلاً.", "micOn": "أسمع", "callResume": "توقفت المكالمة قليلاً. يمكنك المتابعة الآن."}</script>
-<script src="/app.f7e8c3c2.js"></script>
+<script src="/app.1cfbf2da.js"></script>
 </body>
 </html>

@@ -156,3 +156,25 @@ body.incall .callnote{color:#e8e2d5}
 .faq dd{margin:.25rem 0 0;color:#333}
 
 .privacy{font-size:.92rem;line-height:1.65;margin:1.1rem 0 0;opacity:.85}
+
+/* chat page: a standalone app, conversation fills the screen, box at the bottom */
+html, body.app-body { height: 100%; }
+body.app-body { margin: 0; display: flex; flex-direction: column; overflow: hidden; }
+.app-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .45rem .9rem; border-bottom: 1px solid rgba(0,0,0,.14); flex: 0 0 auto; }
+.app-brand { font-weight: 700; text-decoration: none; }
+.app-bar-right { display: flex; align-items: center; gap: .6rem; }
+.app-info { text-decoration: none; }
+.app-main { flex: 1 1 auto; min-height: 0; display: flex; }
+section.app { flex: 1 1 auto; min-height: 0; display: flex; }
+.chat-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 .9rem; }
+.app-title { font-size: 1.02rem; margin: .5rem 0 .35rem; flex: 0 0 auto; }
+.app-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.log { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: .2rem; }
+form.chat { flex: 0 0 auto; margin: .5rem 0 .6rem; }
+form.chat textarea { width: 100%; }
+.more { flex: 0 0 auto; max-height: 40vh; overflow-y: auto; margin-bottom: .4rem; }
+.more audio { width: 100%; }
+@media (max-width: 480px) {
+  .app-title { font-size: .95rem; }
+  form.chat .row { flex-wrap: wrap; }
+}
