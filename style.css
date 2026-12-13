@@ -166,15 +166,15 @@ body.app-body { margin: 0; display: flex; flex-direction: column; overflow: hidd
 .app-info { text-decoration: none; }
 .app-main { flex: 1 1 auto; min-height: 0; display: flex; }
 section.app { flex: 1 1 auto; min-height: 0; display: flex; }
-.chat-wrap { flex: 1 1 auto; min-height: 0; height: 100%; display: flex; flex-direction: column; width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 .9rem; }
+.chat-wrap { flex: 1 1 auto; min-height: 0; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: .35rem; width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 .9rem; }
 form.chat .status, form.chat .mic-state { margin: .3rem 0 0; font-size: .9rem; line-height: 1.4; }
 .app-title { font-size: 1.02rem; margin: .5rem 0 .35rem; flex: 0 0 auto; }
 .app-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.log { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: .2rem; }
+.log { min-height: 0; overflow-y: auto; padding-right: .2rem; }
 section.app { width: 100%; }
-form.chat { flex: 0 0 auto; margin: .5rem 0 .6rem; }
+form.chat { margin: 0 0 .3rem; }
 form.chat textarea { width: 100%; }
-.more { flex: 0 0 auto; max-height: 40vh; overflow-y: auto; margin-bottom: .4rem; }
+.more { max-height: 34vh; overflow-y: auto; margin-bottom: .35rem; }
 .more audio { width: 100%; }
 @media (max-width: 480px) {
   .app-title { font-size: .95rem; }
