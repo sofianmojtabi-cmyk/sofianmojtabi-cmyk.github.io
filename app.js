@@ -58,22 +58,6 @@
     return fetch(url, opts).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw (done ? new Error('timeout') : e); });
   }
 
-  var pulseTimer = null;
-  function pulseStop() {
-    if (pulseTimer) { clearTimeout(pulseTimer); pulseTimer = null; }
-    try { if (navigator && navigator.vibrate) navigator.vibrate(0); } catch (e) {}
-  }
-  function pulseStart(maxMs) {
-    pulseStop();
-    var started = Date.now();
-    function tick() {
-      if (Date.now() - started > maxMs) { pulseStop(); return; }
-      buzz(35);
-      pulseTimer = setTimeout(tick, 1200);
-    }
-    tick();
-  }
-
   function buzz(pattern) {
     try {
       if (!navigator || typeof navigator.vibrate !== 'function') return false;
@@ -285,7 +269,6 @@
         stopBtn.disabled = false;
         replayBtn.disabled = false;
         setState('speak');
-        pulseStop();
         audio.play().catch(function () {});
         audio.onended = function () { speakQueue(); };
       }).catch(function (err) {
@@ -676,7 +659,6 @@
         speechActive = false;
         spokeAny = false;
         stopMeter();
-        pulseStop();
         buzz(250);
         announceOnce(t('callEnded', ''));
       }
@@ -684,7 +666,7 @@
       rec.onstart = function () {
         listening = true;
         setMic(true);
-        pulseStart(25000);
+        buzz(60);
         try { startMeter(); } catch (e0) {}
         say(t('micListening', ''));
       };
@@ -711,7 +693,6 @@
       };
       rec.onerror = function (ev) {
         listening = false;
-        pulseStop();
         setMic(false);
         try { stopMeter(); } catch (e8) {}
         var code = ev && ev.error;
@@ -731,7 +712,6 @@
       };
       rec.onend = function () {
         listening = false;
-        pulseStop();
         setMic(false);
         try { stopMeter(); } catch (e9) {}
         var v = (finalText || '').trim();
@@ -809,7 +789,6 @@
             recorder.mr = null;
             recorder.chunks = [];
             recTracksOff();
-            pulseStop();
             setMic(false);
             if (mic) { mic.textContent = t('mic', ''); mic.setAttribute('aria-label', t('mic', '')); }
             if (wantSend && blob.size > 1500) recSend(blob);
@@ -817,7 +796,7 @@
           };
           mr.start(200);
           setMic(true);
-          pulseStart(20000);
+          buzz(60);
           if (mic) { mic.textContent = t('micOn', ''); mic.setAttribute('aria-label', t('micOn', '')); }
           say(t('micListening', ''));
           recWatch(stream);
