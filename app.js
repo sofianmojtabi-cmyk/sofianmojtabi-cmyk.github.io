@@ -299,7 +299,7 @@
       });
     }
 
-    function askStream(text) {
+    function askStream(text, onFirst) {
       return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -321,6 +321,7 @@
           try { obj = JSON.parse(line.slice(5).trim()); } catch (e) { return; }
           if (obj && typeof obj.sentence === 'string' && obj.sentence) {
             full += (full ? ' ' : '') + obj.sentence;
+            if (onFirst) { var cb = onFirst; onFirst = null; cb(obj.sentence); }
           }
           if (obj && obj.done) {
             done = true;
@@ -366,13 +367,21 @@
       say(t('thinking', '...'));
       setState('think');
       if (!inCall) cue();
-      askStream(text)
+      var firstSpoken = '';
+      askStream(text, function (sentence) {
+        firstSpoken = sentence;
+        try { voiceStream(sentence).catch(function () {}); } catch (e) {}
+      })
         .then(function (reply) {
           lastReply = reply;
           replayBtn.disabled = false;
           add('bot', t('botLabel', 'مساعد مغربي'), reply);
           say(t('answered', '...'));
-          return voiceStream(reply).then(function () { return drained(); }).then(function () {
+          var rest = reply;
+          if (firstSpoken && reply.indexOf(firstSpoken) === 0) rest = reply.slice(firstSpoken.length).trim();
+          else if (firstSpoken) rest = '';
+          var tail = rest.length > 4 ? voiceStream(rest) : Promise.resolve();
+          return tail.then(function () { return drained(); }).then(function () {
             if (!voiceFailed) say(t('voiceOk', ''));
             voiceFailed = false;
           }).catch(function (err2) {
