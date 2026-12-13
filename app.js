@@ -87,6 +87,7 @@
     var callSid = null;
     var callHelpEl = document.getElementById('call-help');
     var resumeListen = null;
+    var stopListening = null;
 
     function announceOnce(msg) {
       statusEl.textContent = msg;
@@ -129,6 +130,7 @@
 
     function play(text) {
       say(t('voicePreparing', ''));
+      if (typeof stopListening === 'function') stopListening();
       return grabAudio(voiceUrl(text)).then(function (blob) {
         if (currentUrl) URL.revokeObjectURL(currentUrl);
         currentUrl = URL.createObjectURL(blob);
@@ -149,6 +151,7 @@
       speechActive = true;
       var sentence = pending.shift();
       say(t('voicePreparing', ''));
+      if (typeof stopListening === 'function') stopListening();
       grabAudio(voiceUrl(sentence)).then(function (blob) {
         if (!blob) { speakQueue(); return; }
         if (currentUrl) URL.revokeObjectURL(currentUrl);
@@ -313,7 +316,7 @@
       var rec = new SR();
       rec.lang = document.documentElement.getAttribute('lang') || 'ar-MA';
       rec.interimResults = true;
-      rec.continuous = false;
+      rec.continuous = true;
       var listening = false;
       var callMode = false;
       var finalText = '';
@@ -371,6 +374,17 @@
         setMic(true);
         say(t('micListening', ''));
       };
+      var quietTimer = null;
+      function armQuiet() {
+        if (quietTimer) clearTimeout(quietTimer);
+        quietTimer = setTimeout(function () {
+          if (listening) { try { rec.stop(); } catch (e2) {} }
+        }, 1800);
+      }
+      stopListening = function () {
+        if (quietTimer) { clearTimeout(quietTimer); quietTimer = null; }
+        try { rec.stop(); } catch (e3) {}
+      };
       rec.onresult = function (e) {
         var partial = '';
         for (var i = e.resultIndex; i < e.results.length; i++) {
@@ -378,6 +392,7 @@
           if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
         }
         say(t('micHeard', '') + (finalText || partial));
+        if (callMode) armQuiet();
       };
       rec.onerror = function (ev) {
         listening = false;
@@ -425,6 +440,7 @@
         if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
         audio.hidden = false;
         audio.src = '/assets/welcome.mp3';
+        if (typeof stopListening === 'function') stopListening();
         return new Promise(function (res) {
           var done = false;
           function fin(v) { if (!done) { done = true; res(v); } }
