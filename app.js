@@ -23,7 +23,7 @@
   function voiceRequest(text) {
     return fetchT(API + '/webvoice', {
       method: 'POST',
-      headers: { 'content-type': 'text/plain;charset=UTF-8' },
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ text: String(text).slice(0, 400) }),
       cache: 'no-store',
       credentials: 'omit'
@@ -241,7 +241,7 @@
     function voiceStream(text) {
       return fetchT(API + '/webvoice', {
         method: 'POST',
-        headers: { 'content-type': 'text/plain;charset=UTF-8' },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ text: String(text).slice(0, 1200), sid: sidFor(), call: inCall ? 1 : 0, stream: '1' }),
         cache: 'no-store',
         credentials: 'omit'
@@ -259,15 +259,22 @@
         var reader = res.body.getReader();
         var dec = new TextDecoder();
         var buf = '';
+        var held = {};
+        var nextSeq = 0;
         function handle(frame) {
           var line = frame.trim();
           if (line.indexOf('data:') !== 0) return;
           var obj;
           try { obj = JSON.parse(line.slice(5).trim()); } catch (e2) { return; }
-          if (obj && obj.audio) {
-            spokeAny = true;
-            pending.push({ blob: b64ToBlob(obj.audio, obj.mime) });
-            if (!speechActive) speakQueue();
+          if (obj && typeof obj.seq === 'number' && obj.audio) {
+            held[obj.seq] = { blob: b64ToBlob(obj.audio, obj.mime) };
+            while (held[nextSeq]) {
+              spokeAny = true;
+              pending.push(held[nextSeq]);
+              delete held[nextSeq];
+              nextSeq++;
+              if (!speechActive) speakQueue();
+            }
           }
           if (obj && obj.error) { voiceFailed = true; }
         }
@@ -295,7 +302,7 @@
     function askStream(text) {
       return fetchT(API + '/webchat', {
         method: 'POST',
-        headers: { 'content-type': 'text/plain;charset=UTF-8' },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ text: text, sid: sidFor(), stream: true, mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 }),
         cache: 'no-store',
         credentials: 'omit'
@@ -340,7 +347,7 @@
     function askPlain(text) {
       return fetchT(API + '/webchat', {
         method: 'POST',
-        headers: { 'content-type': 'text/plain;charset=UTF-8' },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ text: text, sid: sidFor(), mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 }),
         cache: 'no-store',
         credentials: 'omit'
@@ -442,7 +449,7 @@
             try {
               fetchT(API + '/wipe', {
                 method: 'POST',
-                headers: { 'content-type': 'text/plain;charset=UTF-8' },
+                headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ sid: one }),
                 cache: 'no-store',
                 credentials: 'omit'
