@@ -334,40 +334,18 @@
         if (ringTimer) { clearTimeout(ringTimer); ringTimer = null; }
         if (ring) { try { ring.pause(); ring.currentTime = 0; } catch (e) {} }
       }
-      function fetchWelcome(url) {
-        var timer = new Promise(function (_, rej) {
-          setTimeout(function () { rej(new Error('slow')); }, 4000);
-        });
-        var got = fetch(url).then(function (r) {
-          var ct = r.headers.get('content-type') || '';
-          if (ct.indexOf('audio') !== 0) throw new Error('noaudio');
-          return r.blob();
-        });
-        return Promise.race([got, timer]);
-      }
-
       function playWelcome() {
-        var urls = [API + '?a=welcome&site=1', API + '/welcome?site=1'];
-        var i = 0;
-        function attempt() {
-          if (i >= urls.length) return Promise.resolve('skip');
-          var u = urls[i++];
-          return fetchWelcome(u).then(function (blob) {
-            if (!callMode) return 'ended';
-            if (currentUrl) URL.revokeObjectURL(currentUrl);
-            currentUrl = URL.createObjectURL(blob);
-            audio.hidden = false;
-            audio.src = currentUrl;
-            return new Promise(function (res) {
-              var done = false;
-              function fin(v) { if (!done) { done = true; res(v); } }
-              audio.onended = function () { fin('ok'); };
-              setTimeout(function () { fin('timeout'); }, 30000);
-              audio.play().catch(function () { fin('blocked'); });
-            });
-          }).catch(function () { return attempt(); });
-        }
-        return attempt();
+        if (!callMode) return Promise.resolve('skip');
+        if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
+        audio.hidden = false;
+        audio.src = '/assets/welcome.mp3';
+        return new Promise(function (res) {
+          var done = false;
+          function fin(v) { if (!done) { done = true; res(v); } }
+          audio.onended = function () { fin('ok'); };
+          setTimeout(function () { fin('timeout'); }, 30000);
+          audio.play().catch(function () { fin('blocked'); });
+        });
       }
 
       function beginCall() {
