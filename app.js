@@ -550,6 +550,32 @@
         mic.setAttribute('aria-pressed', on ? 'true' : 'false');
         mic.textContent = on ? t('micStop', 'Stop') : t('mic', 'Speak');
       }
+      var isolated = [];
+      function hideForCall(el) {
+        if (!el || el.getAttribute('aria-hidden') === 'true') return;
+        isolated.push(el);
+        el.setAttribute('aria-hidden', 'true');
+      }
+      function callIsolate(on) {
+        if (!on) {
+          for (var ri = 0; ri < isolated.length; ri++) { try { isolated[ri].removeAttribute('aria-hidden'); } catch (e) {} }
+          isolated = [];
+          return;
+        }
+        var btn = callBtn;
+        if (!btn) return;
+        var path = [];
+        var n = btn;
+        while (n && n !== document.body) { path.unshift(n); n = n.parentElement; }
+        var cur = document.body;
+        for (var i = 0; i < path.length; i++) {
+          var next = path[i];
+          var kids = cur.children;
+          for (var k = 0; k < kids.length; k++) { if (kids[k] !== next) hideForCall(kids[k]); }
+          cur = next;
+        }
+      }
+
       function callQuiet(on) {
         var ms = document.getElementById('mic-state');
         var targets = [statusEl, ms];
@@ -570,6 +596,7 @@
       function setCall(on) {
         inCall = on;
         callQuiet(on);
+        callIsolate(on);
         if (callHelpEl) callHelpEl.hidden = !on;
         if (callLive) callLive.hidden = !on;
         if (statusEl) statusEl.setAttribute('aria-live', on ? 'off' : 'polite');
