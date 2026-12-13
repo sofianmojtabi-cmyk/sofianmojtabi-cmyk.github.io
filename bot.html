@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar-MA" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>دردشة البوت — استهلاك بلا ما تستهلك</title>
+<meta name="description" content="دردش مع البوت ديال استهلاك بلا ما تستهلك هنا فالموقع، وسمع الجواب بصوت.">
+<link rel="canonical" href="https://sofianmojtabi-cmyk.github.io/bot.html">
+<link rel="alternate" hreflang="ar-MA" href="https://sofianmojtabi-cmyk.github.io/bot.html">
+<link rel="alternate" hreflang="ar" href="https://sofianmojtabi-cmyk.github.io/ar/bot.html">
+<link rel="alternate" hreflang="en" href="https://sofianmojtabi-cmyk.github.io/en/bot.html">
+<link rel="alternate" hreflang="x-default" href="https://sofianmojtabi-cmyk.github.io/bot.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="استهلاك بلا ما تستهلك">
+<meta property="og:title" content="دردشة البوت — استهلاك بلا ما تستهلك">
+<meta property="og:description" content="دردش مع البوت ديال استهلاك بلا ما تستهلك هنا فالموقع، وسمع الجواب بصوت.">
+<meta property="og:image" content="https://sofianmojtabi-cmyk.github.io/assets/avatar.png">
+<meta property="og:image:alt" content="استهلاك بلا ما تستهلك">
+<meta property="og:url" content="https://sofianmojtabi-cmyk.github.io/bot.html">
+<meta property="og:locale" content="ar_MA">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="دردشة البوت — استهلاك بلا ما تستهلك">
+<meta name="twitter:description" content="دردش مع البوت ديال استهلاك بلا ما تستهلك هنا فالموقع، وسمع الجواب بصوت.">
+<meta name="twitter:image" content="https://sofianmojtabi-cmyk.github.io/assets/avatar.png">
+<link rel="icon" href="/assets/avatar.png">
+<link rel="apple-touch-icon" href="/assets/avatar.png">
+<link rel="stylesheet" href="/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">دوز ديريكت للنص الرئيسي</a>
+
+<header class="site-head slim">
+  <div class="wrap head-row">
+    <a class="brand-link" href="/" aria-label="استهلاك بلا ما تستهلك">
+      <img class="brand-img" src="/assets/logo-compact.png" alt="" width="1200" height="244">
+    </a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section aria-labelledby="chat-title">
+    <div class="wrap chat-wrap">
+      <h1 id="chat-title">دردشة البوت</h1>
+      <p class="chat-lede">كتب رسالتك فالصندوق اللي تحت، ومن بعد كبس على «صيفط». الجواب كيبان فالمحادثة، وكيتقرا ليك بصوت.</p>
+
+      <div class="callbar">
+        <button type="button" id="call" aria-pressed="false" hidden>مكالمة صوتية</button>
+        <p class="callnote">كتعيط، كتهضر، وكيجاوبك بصوت.</p>
+      </div>
+
+      <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="المحادثة مع البوت">
+        <p class="msg bot"><span class="who">البوت</span><span class="body">أهلا بيك. أنا مساعد استهلاك بلا ما تستهلك. كتب ليا شنو بغيتي، وأنا نجاوبك ونقرا ليك الجواب.</span></p>
+      </div>
+
+      <form class="chat" id="chat-form" novalidate>
+        <label for="text">رسالتك</label>
+        <textarea id="text" name="text" rows="3" maxlength="600" required aria-describedby="chat-hint"></textarea>
+        <p id="chat-hint" class="door-note">تقدر تكتب بالدارجة، بالعربية، ولا بالإنجليزية. البوت كيجاوبك بنفس اللغة.</p>
+        <div class="row">
+          <button type="submit" id="send">صيفط الرسالة</button>
+          <button type="button" class="alt" id="mic" aria-pressed="false" hidden>هضر معاه</button>
+          <button type="button" class="alt" id="replay" disabled>عاود سمع الجواب</button>
+          <button type="button" class="alt" id="stop" disabled>وقف الصوت</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <audio id="audio" controls hidden aria-label="الجواب بصوت"></audio>
+
+      <details class="howto">
+        <summary>كيفاش تستعملها بقارئ الشاشة</summary>
+        <ul class="plain">
+          <li>الصندوق ديال الكتابة مسمّى «رسالتك»، وكبس عليه باش تكتب.</li>
+          <li>باش تصيفط، كبس على زر «صيفط الرسالة». ما تستعملش Enter باش ما تخرجش من الصندوق.</li>
+          <li>منين كيوصل الجواب، كيتزاد فالمحادثة وكيتقرا بصوت بوحدو.</li>
+          <li>إلى بغيتي تعاود تسمعو، كاين زر «عاود سمع الجواب».</li>
+          <li>الزر «وقف الصوت» كيوقف التسجيل فاش تبغي.</li>
+        </ul>
+        <p>البوت كيجاوب بالدارجة، وبالعربية، وبالإنجليزية. كتب باللي بغيتي وهو كيجاوبك بنفس اللغة.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+<div class="wrap foot-langs">
+    <div class="langs">
+      <select class="langsel" aria-label="اللغة" data-current="/bot.html" data-lang="darija">
+        <option value="/bot.html" lang="ar-MA" selected>الدارجة</option>
+        <option value="/ar/bot.html" lang="ar">العربية</option>
+        <option value="/en/bot.html" lang="en">English</option>
+      </select>
+    </div>
+</div>
+  <div class="wrap">
+    <p><strong>استهلاك بلا ما تستهلك</strong> — استخدم الطاقة بلا ما تهلك. FREE، بلا فلوس وبلا كارطة.</p>
+    <p>تطوير <strong>Sofiane X Power</strong> — المغرب، ٢٠٢٦.</p>
+    <p><a href="/bot.html">دردشة البوت</a> · <a href="/links.html">الروابط</a> · <a href="https://t.me/soufiane_x_power_bot">Telegram</a></p>
+  </div>
+</footer>
+
+<script src="/lang.js"></script>
+<script id="i18n" type="application/json">{"thinking": "كنكتب الجواب…", "answered": "وصل الجواب. دابا كنوجد الصوت…", "answeredBusy": "وصل الجواب، ولكن البوت كان مشغول شوية.", "voiceOk": "الجواب كيتقرا دابا بصوت. إلى بغيتي، كبس «عاود سمع الجواب».", "voiceFail": "الجواب مكتوب فوق، ولكن الصوت ما قدرش يخدم دابا. تقدر تكبس «عاود سمع الجواب».", "netFail": "ما وصلتش للبوت. تحقق من الأنترنيت وعاود جرب.", "emptyWarn": "كتب رسالة قبل ما تصيفط.", "replaying": "كنعاود الصوت…", "replayed": "ها هو الجواب كيتقرا.", "replayFail": "ما قدرتش نعاود الصوت دابا.", "stopped": "وقفت الصوت.", "preparing": "كنوجد الصوت…", "ready": "ها هو الوصف كيتقرا.", "speakFail": "الصوت ما قدرش يخدم دابا. عاود جرب من بعد شوية.", "mic": "هضر معاه", "micListening": "كنسمع ليك… هضر دابا، ومنين تسالي كنصيفط بوحدي.", "micStop": "وقف السمع", "micDenied": "ما قدرتش نوصل للميكرو. سمح بالإذن، ولا كتب فالصندوق.", "micUnsupported": "المتصفح ما فيهش التعرف على الصوت. كتب فالصندوق.", "micHeard": "سمعتك: ", "voiceNote": "كتقدر تهضر معاه وتسمع الجواب. هادشي ماشي مكالمة، ولكن كتهضر وكيجاوبك بصوت.", "callLabel": "مكالمة صوتية", "callEnd": "سالا المكالمة", "callStarting": "كنفتح الميكرو…", "callEnded": "سالا المكالمة.", "callNote": "كتعيط، كتهضر، وكيجاوبك بصوت.", "voiceTap": "الجواب واجد. كبس على «عاود سمع الجواب» باش تسمعو."}</script>
+<script src="/app.js"></script>
+</body>
+</html>
