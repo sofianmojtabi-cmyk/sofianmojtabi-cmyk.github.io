@@ -55,9 +55,13 @@
     var spokeAny = false;
     var afterAnswer = null;
 
+    var inCall = false;
+
     function say(msg, isErr) {
       statusEl.textContent = msg;
       statusEl.className = 'status' + (isErr ? ' err' : '');
+      if (inCall) statusEl.setAttribute('aria-live', isErr ? 'assertive' : 'off');
+      else statusEl.setAttribute('aria-live', 'polite');
     }
 
     function add(who, label, text) {
@@ -258,6 +262,8 @@
         mic.textContent = on ? t('micStop', 'Stop') : t('mic', 'Speak');
       }
       function setCall(on) {
+        inCall = on;
+        if (statusEl) statusEl.setAttribute('aria-live', on ? 'off' : 'polite');
         if (!callBtn) return;
         var label = on ? t('callEnd', 'End call') : t('callLabel', 'Voice call');
         callBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
