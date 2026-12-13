@@ -717,6 +717,11 @@
           if (r.status === 404) { var e = new Error('noroute'); e.code = 'noroute'; throw e; }
           return r.json();
         }).then(function (d) {
+          if (d && d.ok === false) {
+            if (String(d.error || '') === 'stt') { say(t('micRepeat', ''), true); return; }
+            say(t('micHeardNothing', ''), true);
+            return;
+          }
           var heard = (d && d.text) ? String(d.text).trim() : '';
           if (!heard) { say(t('micHeardNothing', ''), true); return; }
           ask(heard);
