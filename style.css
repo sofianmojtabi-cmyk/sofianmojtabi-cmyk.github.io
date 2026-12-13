@@ -236,3 +236,4 @@ form.chat textarea { width: 100%; }
   .co-fact dd{font-size:1.05rem}
 }
 .co-slogan{margin:-0.6rem 0 1.5rem;font-size:1.05rem;color:#b9c8bf}
+.co-handle{display:inline-block;margin-top:.4rem;font-family:system-ui,sans-serif;font-size:1.02rem;color:var(--terra);text-decoration:none}
