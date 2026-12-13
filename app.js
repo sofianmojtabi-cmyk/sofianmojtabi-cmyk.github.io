@@ -122,8 +122,9 @@
       var d = new Date();
       s.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       p.appendChild(w); p.appendChild(b); p.appendChild(s);
+      var atBottom = (log.scrollHeight - log.scrollTop - log.clientHeight) < 40;
       log.appendChild(p);
-      log.scrollTop = log.scrollHeight;
+      if (atBottom) log.scrollTop = log.scrollHeight;
     }
 
     function play(text) {
@@ -422,7 +423,7 @@
       function beginCall() {
         callMode = true;
         callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-        if (callBtn) setTimeout(function () { try { callBtn.focus(); } catch (e) {} }, 50);
+
         setCall(true);
         say(t('callStarting', ''));
         if (ring) { try { ring.currentTime = 0; ring.play().catch(function () {}); } catch (e) {} }
@@ -460,7 +461,7 @@
         if (callMode && !listening) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
       };
       if (location.search.indexOf('call=1') !== -1 && callBtn) {
-        beginCall();
+        callBtn.setAttribute('data-ready', '1');
       }
     }  }
 
