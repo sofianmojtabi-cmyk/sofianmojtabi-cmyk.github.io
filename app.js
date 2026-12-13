@@ -53,7 +53,7 @@
   }
 
   function grabAudio(url) {
-    return fetch(url).then(function (r) {
+    return fetchT(url, {}, 90000).then(function (r) {
       var ct = r.headers.get('content-type') || '';
       if (ct.indexOf('audio') === 0) return r.blob();
       return r.text().then(function () {
@@ -128,6 +128,7 @@
     }
 
     function play(text) {
+      say(t('voicePreparing', ''));
       return grabAudio(voiceUrl(text)).then(function (blob) {
         if (currentUrl) URL.revokeObjectURL(currentUrl);
         currentUrl = URL.createObjectURL(blob);
@@ -147,6 +148,7 @@
       }
       speechActive = true;
       var sentence = pending.shift();
+      say(t('voicePreparing', ''));
       grabAudio(voiceUrl(sentence)).then(function (blob) {
         if (!blob) { speakQueue(); return; }
         if (currentUrl) URL.revokeObjectURL(currentUrl);
