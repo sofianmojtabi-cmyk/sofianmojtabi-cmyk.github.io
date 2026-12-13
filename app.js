@@ -182,6 +182,7 @@
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify({ text: text, sid: sidFor(), stream: true })
       }, 20000).then(function (res) {
+        if (res.status === 429) { var e = new Error('limit'); e.code = 'limit'; throw e; }
         if (!res.ok || !res.body || !res.body.getReader) throw new Error('nostream');
         var reader = res.body.getReader();
         var dec = new TextDecoder();
@@ -224,7 +225,10 @@
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify({ text: text, sid: sidFor() })
-      }, 15000).then(function (r) { return r.json(); });
+      }, 15000).then(function (r) {
+        if (r.status === 429) { var e = new Error('limit'); e.code = 'limit'; throw e; }
+        return r.json();
+      });
     }
 
     function ask(text) {
@@ -243,7 +247,11 @@
           say(t('answered', '...'));
           return drained().then(function () { say(t('voiceOk', '')); });
         })
-        .catch(function () {
+        .catch(function (err) {
+          if (err && err.code === 'limit') {
+            say(t('tooMany', ''), true);
+            return null;
+          }
           return askPlain(text)
             .then(function (d) {
               var reply = (d && d.reply) ? String(d.reply) : '';
@@ -261,7 +269,9 @@
                 say(err && err.code === 'tts' ? t('voiceUnavailable', '') : t('voiceFail', ''), true);
               });
             })
-            .catch(function () { say(t('netFail', ''), true); });
+            .catch(function (e2) {
+              say(e2 && e2.code === 'limit' ? t('tooMany', '') : t('netFail', ''), true);
+            });
         })
         .then(function () {
           busy = false;
