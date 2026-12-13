@@ -1027,6 +1027,8 @@
             if (ms) { ms.setAttribute('aria-live', 'polite'); ms.setAttribute('role', 'status'); }
             announceOnce(t('callResume', ''));
             setTimeout(function () { if (callMode) callQuiet(true); }, 4000);
+            setTimeout(function () { if (callMode && !listening && !busy && !recorder.mr) startListen(); }, 1500);
+            return;
           }
           if (!listening && !busy && !recorder.mr) startListen();
         } else if (callMode) {
