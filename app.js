@@ -84,8 +84,8 @@
     } catch (e) { return false; }
   }
 
-  var deviceVoice = true;
-  try { if (localStorage.getItem('sxp_voice') === 'her') deviceVoice = false; } catch (e) { deviceVoice = true; }
+  var deviceVoice = false;
+  try { if (localStorage.getItem('sxp_voice') === 'device') deviceVoice = true; } catch (e) { deviceVoice = false; }
 
   function deviceSpeak(text) {
     return new Promise(function (resolve) {
