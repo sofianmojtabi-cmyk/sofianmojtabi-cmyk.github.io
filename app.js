@@ -637,6 +637,9 @@
       function endCall(byVoice) {
         callMode = false;
         callRetries = 0;
+        callPaused = false;
+        releaseWake();
+        setMediaSession(false);
         callSid = null;
         setCall(false);
         stopRing();
@@ -933,9 +936,46 @@
         requestAnimationFrame(loop);
       }
 
+      var wakeLock = null;
+      var callPaused = false;
+      function acquireWake() {
+        try {
+          if (!navigator.wakeLock || !navigator.wakeLock.request) return;
+          navigator.wakeLock.request('screen').then(function (lock) {
+            wakeLock = lock;
+            lock.addEventListener('release', function () { wakeLock = null; });
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      function releaseWake() {
+        try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
+      }
+      function setMediaSession(on) {
+        try {
+          if (!navigator.mediaSession) return;
+          if (on) {
+            if (window.MediaMetadata) {
+              navigator.mediaSession.metadata = new MediaMetadata({
+                title: 'استهلاك بلا ما تستهلك',
+                artist: 'مساعد مغربي'
+              });
+            }
+            navigator.mediaSession.playbackState = 'playing';
+            navigator.mediaSession.setActionHandler('pause', function () { try { endCall(false); } catch (e) {} });
+            navigator.mediaSession.setActionHandler('stop', function () { try { endCall(false); } catch (e) {} });
+          } else {
+            navigator.mediaSession.metadata = null;
+            navigator.mediaSession.playbackState = 'none';
+          }
+        } catch (e2) {}
+      }
+
       function beginCall() {
         callMode = true;
         callRetries = 0;
+        callPaused = false;
+        acquireWake();
+        setMediaSession(true);
         callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
         setCall(true);
         say(t('callStarting', ''));
@@ -977,6 +1017,28 @@
       afterAnswer = function () {
         if (callMode && !listening) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
       };
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          if (!callMode) return;
+          acquireWake();
+          if (callPaused) {
+            callPaused = false;
+            var ms = document.getElementById('mic-state');
+            if (ms) { ms.setAttribute('aria-live', 'polite'); ms.setAttribute('role', 'status'); }
+            announceOnce(t('callResume', ''));
+            setTimeout(function () { if (callMode) callQuiet(true); }, 4000);
+          }
+          if (!listening && !busy && !recorder.mr) startListen();
+        } else if (callMode) {
+          callPaused = true;
+          try { rec.abort(); } catch (e1) {}
+          try { rec.stop(); } catch (e2) {}
+          if (recorder.mr) recStop(false);
+          listening = false;
+          setMic(false);
+        }
+      });
+
       if (location.search.indexOf('call=1') !== -1 && callBtn) {
         callBtn.setAttribute('data-ready', '1');
         setTimeout(function () { try { callBtn.focus(); } catch (e) {} }, 60);
