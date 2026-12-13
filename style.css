@@ -143,3 +143,13 @@ body.incall .callnote{color:#e8e2d5}
 .call-live.speak .call-ring{background:radial-gradient(circle at 50% 50%,#f5c451 0%,#d9a233 60%,#6b4a12 100%)}
 .call-live.think .call-ring{background:radial-gradient(circle at 50% 50%,#9fb3a9 0%,#6f8a7d 60%,#33443c 100%)}
 .call-state{font-weight:800;font-size:1.05rem;margin:0;color:#fff}
+
+/* steps and faq */
+.steps{list-style:none;counter-reset:s;display:grid;gap:.9rem;padding:0;margin:0}
+.steps li{counter-increment:s;background:#fff;border:1px solid #e6dfcd;border-radius:14px;padding:1rem 1.2rem;display:flex;gap:.8rem;align-items:baseline}
+.steps li::before{content:counter(s);font-weight:900;color:#1d8a5c;font-size:1.2rem;min-width:1.4rem}
+.steps li strong{display:block;margin-bottom:.2rem}
+.steps li span{color:#333}
+.faq{margin:0}
+.faq dt{font-weight:800;margin-top:1rem}
+.faq dd{margin:.25rem 0 0;color:#333}
