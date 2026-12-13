@@ -27,8 +27,12 @@
   function grabAudio(url) {
     return fetch(url).then(function (r) {
       var ct = r.headers.get('content-type') || '';
-      if (ct.indexOf('audio') !== 0) throw new Error('no audio');
-      return r.blob();
+      if (ct.indexOf('audio') === 0) return r.blob();
+      return r.text().then(function () {
+        var err = new Error('voice');
+        err.code = 'tts';
+        throw err;
+      });
     });
   }
 
@@ -109,7 +113,10 @@
 
     function enqueue(text) {
       spokeAny = true;
-      pending.push(grabAudio(voiceUrl(text)).catch(function () { return null; }));
+      pending.push(grabAudio(voiceUrl(text)).catch(function (err) {
+        if (err && err.code === 'tts') say(t('voiceUnavailable', ''), true);
+        return null;
+      }));
       if (!speechActive) speakQueue();
     }
 
@@ -198,7 +205,9 @@
               return play(reply).then(function (r) {
                 say(r === 'blocked' ? t('voiceTap', '') : t('voiceOk', ''));
                 return 'ok';
-              }).catch(function () { say(t('voiceFail', ''), true); });
+              }).catch(function (err) {
+                say(err && err.code === 'tts' ? t('voiceUnavailable', '') : t('voiceFail', ''), true);
+              });
             })
             .catch(function () { say(t('netFail', ''), true); });
         })
@@ -221,7 +230,9 @@
       if (!lastReply) return;
       say(t('replaying', '…'));
       play(lastReply).then(function () { say(t('replayed', '')); })
-        .catch(function () { say(t('replayFail', ''), true); });
+        .catch(function (err) {
+          say(err && err.code === 'tts' ? t('voiceUnavailable', '') : t('replayFail', ''), true);
+        });
     });
 
     stopBtn.addEventListener('click', function () {
@@ -340,6 +351,19 @@
         beginCall();
       }
     }  }
+
+  var playButtons = document.querySelectorAll('[data-play-audio]');
+  for (var i = 0; i < playButtons.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        var el = document.getElementById(btn.getAttribute('data-play-audio'));
+        if (!el) return;
+        el.hidden = false;
+        var p = el.play();
+        if (p && p.catch) p.catch(function () {});
+      });
+    })(playButtons[i]);
+  }
 
   var lookBtn = document.getElementById('speak-look');
   if (lookBtn) {

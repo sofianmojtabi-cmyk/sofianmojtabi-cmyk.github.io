@@ -48,15 +48,23 @@
   <section aria-labelledby="chat-title">
     <div class="wrap chat-wrap">
       <h1 id="chat-title">Chat with مساعد مغربي</h1>
-      <p class="chat-lede">Type your message in the box below, then press Send. The answer appears in the conversation and is read aloud.</p>
+      <p class="chat-lede">Write your message in the box below, then press «send».</p>
 
       <div class="callbar">
         <button type="button" id="call" aria-pressed="false" hidden>Voice call</button>
-        <p class="callnote">You call, you talk, it answers with voice.</p>
+      <p class="sample-row">
+        <button class="alt" type="button" data-play-audio="sample-audio">Hear how مساعد مغربي answers</button>
+        <span class="note">A recording, not live.</span>
+      </p>
+      <audio id="sample-audio" controls preload="none" aria-label="Recording: مساعد مغربي answering a question">
+        <source src="/assets/sample-myvoice.ogg" type="audio/ogg">
+        <source src="/assets/sample-myvoice.mp3" type="audio/mpeg">
+      </audio>
+        <p class="callnote">A voice call with مساعد مغربي.</p>
       </div>
 
       <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation with مساعد مغربي">
-        <p class="msg bot"><span class="who">مساعد مغربي</span><span class="body">Welcome. I am مساعد مغربي, from استهلاك بلا ما تستهلك. Write what you want, and I will answer and read it to you.</span></p>
+        <p class="msg bot"><span class="who">مساعد مغربي</span><span class="body">Welcome. I am مساعد مغربي, from استهلاك بلا ما تستهلك. Write what you want.</span></p>
       </div>
 
       <form class="chat" id="chat-form" novalidate>
@@ -84,7 +92,7 @@
           <li>To hear it again, use the replay button.</li>
           <li>The stop button stops the audio whenever you want.</li>
         </ul>
-        <p>مساعد مغربي answers in Darija, Arabic and English. Write in whichever you like and it answers in the same language.</p>
+        <p>مساعد مغربي speaks Darija, Arabic and English.</p>
       </details>
     </div>
   </section>
@@ -108,7 +116,7 @@
 </footer>
 
 <script src="/lang.js"></script>
-<script id="i18n" type="application/json">{"thinking": "Writing the answer…", "answered": "The answer arrived. Preparing the voice…", "answeredBusy": "The answer arrived, but مساعد مغربي was a little busy.", "voiceOk": "The answer is being read aloud. Press replay to hear it again.", "voiceFail": "The answer is written above, but the voice did not work just now. You can press replay.", "netFail": "I could not reach مساعد مغربي. Check the internet and try again.", "emptyWarn": "Write a message before sending.", "replaying": "Replaying the audio…", "replayed": "Here is the answer being read.", "replayFail": "I could not replay the audio now.", "stopped": "Audio stopped.", "preparing": "Preparing the audio…", "ready": "Here is the description being read.", "speakFail": "The audio did not work just now. Try again in a moment.", "mic": "Speak to it", "micListening": "Listening… speak now, and I send it when you stop.", "micStop": "Stop listening", "micDenied": "I could not reach the microphone. Allow the permission, or type in the box.", "micUnsupported": "This browser has no speech recognition. Type in the box instead.", "micHeard": "I heard:", "voiceNote": "You can speak to it and hear the answer. It is not a phone call, but you talk and it answers with voice.", "callLabel": "Voice call", "callEnd": "End call", "callStarting": "Opening the microphone…", "callEnded": "The call ended.", "callNote": "You call, you talk, it answers with voice.", "voiceTap": "The answer is ready. Press replay to hear it.", "callConnected": "Connected. Speak now, and I will answer."}</script>
+<script id="i18n" type="application/json">{"thinking": "Answering…", "answered": "The answer arrived.", "answeredBusy": "The answer arrived, but it was a little busy.", "voiceOk": "The answer arrived. You can play it again.", "voiceFail": "The answer is written above, but the voice did not work just now. You can press replay.", "netFail": "I could not reach مساعد مغربي. Check the internet and try again.", "emptyWarn": "Write a message before sending.", "replaying": "Replaying…", "replayed": "Here it is.", "replayFail": "I could not replay the audio now.", "stopped": "Audio stopped.", "preparing": "Preparing…", "ready": "Here it is.", "speakFail": "The audio did not work just now. Try again in a moment.", "mic": "Speak to it", "micListening": "Listening… speak now.", "micStop": "Stop listening", "micDenied": "I could not reach the microphone. Allow the permission, or type in the box.", "micUnsupported": "This browser has no speech recognition. Type in the box instead.", "micHeard": "I heard:", "voiceNote": "This is not a phone call.", "callLabel": "Voice call", "callEnd": "End call", "callStarting": "Opening the microphone…", "callEnded": "The call ended.", "callNote": "A voice call with مساعد مغربي.", "voiceTap": "The answer is ready. Press replay.", "callConnected": "Connected. Speak now.", "sample_btn": "Hear how مساعد مغربي answers", "sample_note": "A recording, not live.", "sample_audio": "Recording: مساعد مغربي answering a question", "voiceUnavailable": "The voice is not available right now. The answer is written above."}</script>
 <script src="/app.js"></script>
 </body>
 </html>
