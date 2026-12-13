@@ -552,6 +552,7 @@
       rec.onstart = function () {
         listening = true;
         setMic(true);
+        try { startMeter(); } catch (e0) {}
         say(t('micListening', ''));
       };
       var quietTimer = null;
@@ -578,6 +579,7 @@
       rec.onerror = function (ev) {
         listening = false;
         setMic(false);
+        try { stopMeter(); } catch (e8) {}
         var code = ev && ev.error;
         if (callMode && code !== 'not-allowed' && code !== 'service-not-allowed') {
           setTimeout(function () {
@@ -591,6 +593,7 @@
       rec.onend = function () {
         listening = false;
         setMic(false);
+        try { stopMeter(); } catch (e9) {}
         var v = (finalText || '').trim();
         finalText = '';
         if (v && callMode && isHangup(v)) { endCall(true); return; }
@@ -831,7 +834,6 @@
           announceOnce(t('callConnected', ''));
           startListen();
         }, 1600);
-        try { startMeter(); } catch (e3) {}
       }
       if (callBtn) {
         callBtn.addEventListener('click', function () {
