@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://sofianmojtabi-cmyk.github.io/assets/share-v2.png">
 <link rel="icon" href="/assets/avatar.png">
 <link rel="apple-touch-icon" href="/assets/avatar.png">
-<link rel="stylesheet" href="/style.e1136c64.css">
+<link rel="stylesheet" href="/style.fa45964f.css">
 
 </head>
 <body class="app-body">
@@ -40,7 +40,7 @@
   <a class="app-brand" href="/en/">استهلاك بلا ما تستهلك</a>
   <span class="app-bar-right">
     <a class="app-info" href="/en/company.html">About</a>
-    <span class="build">إصدار 77</span>
+    <span class="build">إصدار 78</span>
         <div class="langs">
       <select class="langsel" aria-label="Language" data-current="/en/bot.html" data-lang="en">
         <option value="/bot.html" lang="ar-MA">الدارجة</option>
@@ -62,7 +62,7 @@
 
       <form class="chat" id="chat-form" novalidate>
         <label for="text" class="app-label">Your message</label>
-        <textarea id="text" name="text" rows="2" maxlength="600" required aria-describedby="chat-hint"></textarea>
+        <textarea id="text" name="text" rows="2" maxlength="600" style="min-height:3.2rem" required aria-describedby="chat-hint"></textarea>
         <div class="row">
           <button type="submit" id="send">Send message</button>
           <button type="button" class="alt" id="mic" aria-pressed="false" hidden>Speak to it</button>
@@ -71,13 +71,13 @@
         </div>
         <p class="status" id="status" role="status" aria-live="polite"></p>
         <p class="mic-state" id="mic-state" role="status" aria-live="polite">The microphone is closed now.</p>
-        <p id="chat-hint" class="door-note">You can write in Darija, Arabic or English.</p>
       </form>
 
       <audio id="audio" controls hidden aria-label="The answer, spoken"></audio>
 
       <details class="more">
         <summary>How to use it with a screen reader</summary>
+        <p id="chat-hint" class="door-note">You can write in Darija, Arabic or English.</p>
         <ul class="plain">
           <li>The writing box is labelled «رسالتك» (your message); press on it to type.</li>
           <li>To send, press the send button. Do not use Enter, so you stay in the box.</li>
