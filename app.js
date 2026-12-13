@@ -56,6 +56,11 @@
     var afterAnswer = null;
 
     var inCall = false;
+    var callSid = null;
+
+    function sidFor() {
+      return (inCall && callSid) ? callSid : sid();
+    }
 
     function say(msg, isErr) {
       statusEl.textContent = msg;
@@ -135,7 +140,7 @@
       return fetch(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ text: text, sid: sid(), stream: true })
+        body: JSON.stringify({ text: text, sid: sidFor(), stream: true })
       }).then(function (res) {
         if (!res.ok || !res.body || !res.body.getReader) throw new Error('nostream');
         var reader = res.body.getReader();
@@ -178,7 +183,7 @@
       return fetch(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ text: text, sid: sid() })
+        body: JSON.stringify({ text: text, sid: sidFor() })
       }).then(function (r) { return r.json(); });
     }
 
@@ -291,8 +296,15 @@
       rec.onerror = function (ev) {
         listening = false;
         setMic(false);
-        say(ev && ev.error === 'not-allowed' ? t('micDenied', '') : t('micUnsupported', ''), true);
-        if (callMode) { callMode = false; setCall(false); }
+        var code = ev && ev.error;
+        if (callMode && code !== 'not-allowed' && code !== 'service-not-allowed') {
+          setTimeout(function () {
+            if (callMode && !busy && !listening) { try { rec.start(); } catch (e) {} }
+          }, 600);
+          return;
+        }
+        say(code === 'not-allowed' ? t('micDenied', '') : t('micUnsupported', ''), true);
+        if (callMode) { callMode = false; setCall(false); callSid = null; }
       };
       rec.onend = function () {
         listening = false;
@@ -323,6 +335,7 @@
       }
       function beginCall() {
         callMode = true;
+        callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
         setCall(true);
         say(t('callStarting', ''));
         if (ring) { try { ring.currentTime = 0; ring.play().catch(function () {}); } catch (e) {} }
@@ -337,6 +350,7 @@
         callBtn.addEventListener('click', function () {
           if (callMode) {
             callMode = false;
+            callSid = null;
             setCall(false);
             stopRing();
             try { rec.stop(); } catch (e) {}
