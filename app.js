@@ -181,7 +181,7 @@
       askStream(text)
         .then(function (reply) {
           lastReply = reply;
-          add('bot', t('botLabel', 'Bot'), reply);
+          add('bot', t('botLabel', 'مساعد مغربي'), reply);
           say(t('answered', '...'));
           return drained().then(function () { say(t('voiceOk', '')); });
         })
@@ -191,7 +191,7 @@
               var reply = (d && d.reply) ? String(d.reply) : '';
               if (!reply) throw new Error('empty');
               lastReply = reply;
-              add('bot', t('botLabel', 'Bot'), reply);
+              add('bot', t('botLabel', 'مساعد مغربي'), reply);
               if (d.ok === false) say(t('answeredBusy', ''), true);
               else say(t('answered', '...'));
               if (spokeAny) return 'ok';
