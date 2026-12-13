@@ -257,7 +257,7 @@
       box.value = '';
       say(t('thinking', '...'));
       setState('think');
-      cue();
+      if (!inCall) cue();
       askStream(text)
         .then(function (reply) {
           lastReply = reply;
@@ -466,19 +466,7 @@
         });
       }
 
-      var meter = { active: false, ctx: null, analyser: null, stream: null, lastLoud: 0, spoke: false, opening: false };
-
-      function playOpening() {
-        if (speechActive || busy || !callMode) return;
-        meter.opening = true;
-        if (typeof stopListening === 'function') stopListening();
-        if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
-        audio.hidden = false;
-        audio.src = '/assets/opening.ogg';
-        setState('speak');
-        audio.play().catch(function () { audio.src = ''; meter.opening = false; setState('listen'); cue(); });
-        audio.onended = function () { meter.opening = false; setState('listen'); };
-      }
+      var meter = { active: false, ctx: null, analyser: null, stream: null, lastLoud: 0, spoke: false };
 
       function startMeter() {
         if (meter.active || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
@@ -515,10 +503,10 @@
         if (loud) {
           meter.lastLoud = now;
           meter.spoke = true;
-          if (meter.opening) { try { audio.pause(); } catch (e3) {} meter.opening = false; setState('listen'); if (callMode) setTimeout(function () { try { rec.start(); } catch (e4) {} }, 150); }
-        } else if (meter.spoke && now - meter.lastLoud > 180 && !speechActive && !busy && !meter.opening) {
+          setState('listen');
+        } else if (meter.spoke && now - meter.lastLoud > 180 && !speechActive && !busy ) {
           meter.spoke = false;
-          playOpening();
+          if (typeof stopListening === 'function') stopListening();
         }
         requestAnimationFrame(loop);
       }
