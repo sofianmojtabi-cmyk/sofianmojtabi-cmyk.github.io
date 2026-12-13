@@ -537,6 +537,7 @@
       rec.interimResults = true;
       rec.continuous = true;
       var listening = false;
+      var callRetries = 0;
       var callMode = false;
       var finalText = '';
 
@@ -596,7 +597,6 @@
       function setCall(on) {
         inCall = on;
         callQuiet(on);
-        callIsolate(on);
         if (callHelpEl) callHelpEl.hidden = !on;
         if (callLive) callLive.hidden = !on;
         if (statusEl) statusEl.setAttribute('aria-live', on ? 'off' : 'polite');
@@ -628,6 +628,7 @@
 
       function endCall(byVoice) {
         callMode = false;
+        callRetries = 0;
         callSid = null;
         setCall(false);
         stopRing();
@@ -676,14 +677,19 @@
         setMic(false);
         try { stopMeter(); } catch (e8) {}
         var code = ev && ev.error;
-        if (callMode && code !== 'not-allowed' && code !== 'service-not-allowed') {
-          setTimeout(function () {
-            if (callMode && !busy && !listening) { try { rec.start(); } catch (e) {} }
-          }, 600);
+        if (callMode) {
+          /* Inside a call the page must never end the call by itself. A microphone error is
+             retried quietly, and if it keeps failing the call stays open so he can hang up. */
+          say(code === 'not-allowed' || code === 'service-not-allowed' ? t('micDenied', '') : t('micUnsupported', ''), true);
+          if (callRetries < 6) {
+            callRetries++;
+            setTimeout(function () {
+              if (callMode && !busy && !listening) { try { rec.start(); } catch (e) {} }
+            }, code === 'not-allowed' || code === 'service-not-allowed' ? 2000 : 600);
+          }
           return;
         }
         say(code === 'not-allowed' ? t('micDenied', '') : t('micUnsupported', ''), true);
-        if (callMode) { callMode = false; setCall(false); callSid = null; }
       };
       rec.onend = function () {
         listening = false;
@@ -919,6 +925,7 @@
 
       function beginCall() {
         callMode = true;
+        callRetries = 0;
         callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
         setCall(true);
         say(t('callStarting', ''));
