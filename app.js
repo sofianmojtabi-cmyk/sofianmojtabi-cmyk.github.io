@@ -24,6 +24,34 @@
     return API + '/webvoice?text=' + encodeURIComponent(String(text).slice(0, 400));
   }
 
+  var cueCtx = null;
+  function cue() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!cueCtx) cueCtx = new AC();
+      if (cueCtx.state === 'suspended') cueCtx.resume();
+      var o = cueCtx.createOscillator(), g = cueCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 640;
+      g.gain.value = 0.08;
+      o.connect(g); g.connect(cueCtx.destination);
+      o.start();
+      o.stop(cueCtx.currentTime + 0.12);
+    } catch (e) {}
+  }
+
+  function fetchT(url, opts, ms) {
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var done = false;
+    var timer = setTimeout(function () {
+      done = true;
+      if (ctl) { try { ctl.abort(); } catch (e) {} }
+    }, ms);
+    if (ctl && opts) opts.signal = ctl.signal;
+    return fetch(url, opts).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw (done ? new Error('timeout') : e); });
+  }
+
   function grabAudio(url) {
     return fetch(url).then(function (r) {
       var ct = r.headers.get('content-type') || '';
@@ -58,6 +86,7 @@
     var inCall = false;
     var callSid = null;
     var callHelpEl = document.getElementById('call-help');
+    var resumeListen = null;
 
     function announceOnce(msg) {
       statusEl.textContent = msg;
@@ -147,11 +176,11 @@
     }
 
     function askStream(text) {
-      return fetch(API + '/webchat', {
+      return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify({ text: text, sid: sidFor(), stream: true })
-      }).then(function (res) {
+      }, 20000).then(function (res) {
         if (!res.ok || !res.body || !res.body.getReader) throw new Error('nostream');
         var reader = res.body.getReader();
         var dec = new TextDecoder();
@@ -190,11 +219,11 @@
     }
 
     function askPlain(text) {
-      return fetch(API + '/webchat', {
+      return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify({ text: text, sid: sidFor() })
-      }).then(function (r) { return r.json(); });
+      }, 15000).then(function (r) { return r.json(); });
     }
 
     function ask(text) {
@@ -204,6 +233,7 @@
       add('user', t('youLabel', 'You'), text);
       box.value = '';
       say(t('thinking', '...'));
+      cue();
       askStream(text)
         .then(function (reply) {
           lastReply = reply;
@@ -236,6 +266,7 @@
           var a = document.activeElement;
           if (a === document.body || form.contains(a)) box.focus();
           if (typeof afterAnswer === 'function') afterAnswer();
+          if (inCall && typeof resumeListen === 'function') resumeListen();
         });
     }
 
@@ -421,6 +452,10 @@
         if (speechActive || busy) return;
         if (callMode) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
       });
+      resumeListen = function () {
+        if (!callMode || listening || busy) return;
+        setTimeout(function () { if (callMode && !listening && !busy) { try { rec.start(); } catch (e) {} } }, 400);
+      };
       afterAnswer = function () {
         if (callMode && !listening) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
       };
