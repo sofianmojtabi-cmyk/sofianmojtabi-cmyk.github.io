@@ -378,7 +378,7 @@
         if (quietTimer) clearTimeout(quietTimer);
         quietTimer = setTimeout(function () {
           if (listening) { try { rec.stop(); } catch (e2) {} }
-        }, 1800);
+        }, 2500);
       }
       stopListening = function () {
         if (quietTimer) { clearTimeout(quietTimer); quietTimer = null; }
@@ -412,6 +412,7 @@
         var v = (finalText || '').trim();
         finalText = '';
         if (v && callMode && isHangup(v)) { endCall(true); return; }
+        if (speechActive) { if (callMode) { setTimeout(function () { try { rec.start(); } catch (e4) {} }, 400); } return; }
         if (v || (callMode && !busy)) { box.value = v; ask(v); return; }
         if (callMode && !busy) {
           setTimeout(function () { try { rec.start(); } catch (e) {} }, 300);
