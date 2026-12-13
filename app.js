@@ -397,11 +397,11 @@
       });
     }
 
-    function ask(text) {
+    function ask(text, opts) {
       if (busy) return;
       busy = true;
       sendBtn.disabled = true;
-      add('user', t('youLabel', 'You'), text);
+      if (!(opts && opts.silentUser)) add('user', t('youLabel', 'You'), text);
       box.value = '';
       say(t('thinking', '...'));
       setState('think');
@@ -771,11 +771,13 @@
             recorder.chunks = [];
             recTracksOff();
             setMic(false);
+            if (mic) { mic.textContent = t('mic', ''); mic.setAttribute('aria-label', t('mic', '')); }
             if (wantSend && blob.size > 1500) recSend(blob);
             else if (wantSend) say(t('micHeardNothing', ''), true);
           };
           mr.start(200);
           setMic(true);
+          if (mic) { mic.textContent = t('micOn', ''); mic.setAttribute('aria-label', t('micOn', '')); }
           say(t('micListening', ''));
           recWatch(stream);
         }).catch(function () {
@@ -837,7 +839,7 @@
           }
           var heard = (d && d.text) ? String(d.text).trim() : '';
           if (!heard) { say(t('micHeardNothing', ''), true); return; }
-          ask(heard);
+          ask(heard, { silentUser: true });
         }).catch(function (err) {
           if (err && err.code === 'noroute') { say(t('micUnsupported', ''), true); return; }
           say(t('micHeardNothing', ''), true);
@@ -846,8 +848,8 @@
 
       function startListen() {
         if (!callMode) return;
-        if (window.SpeechRecognition || window.webkitSpeechRecognition) { startRecogniser(); return; }
         if (recSupported()) { recStart(); return; }
+        if (window.SpeechRecognition || window.webkitSpeechRecognition) { startRecogniser(); return; }
         say(t('micUnsupported', ''), true);
       }
       if (mic) {
