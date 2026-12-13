@@ -243,3 +243,7 @@ form.chat textarea { width: 100%; }
 .co-slogan{margin:-.3rem 0 1.25rem}
 .co-facts{padding:.9rem 0 1.6rem}
 .co-fact{padding:.9rem 0}
+/* centred hero statement */
+.co-hero .wrap{text-align:center}
+.co-hero h1{margin-inline:auto;max-width:26ch}
+.co-cta-row{text-align:center}
