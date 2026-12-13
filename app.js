@@ -150,7 +150,6 @@
     var log = document.getElementById('log');
     var box = document.getElementById('text');
     var sendBtn = document.getElementById('send');
-    var replayBtn = document.getElementById('replay');
     var stopBtn = document.getElementById('stop');
     var statusEl = document.getElementById('status');
     var audio = document.getElementById('audio');
@@ -243,8 +242,7 @@
         audio.hidden = false;
         audio.src = currentUrl;
         stopBtn.disabled = false;
-        replayBtn.disabled = false;
-        return audio.play().then(function () { return 'ok'; }).catch(function () { return 'blocked'; });
+            return audio.play().then(function () { return 'ok'; }).catch(function () { return 'blocked'; });
       });
     }
 
@@ -275,8 +273,7 @@
         audio.hidden = false;
         audio.src = currentUrl;
         stopBtn.disabled = false;
-        replayBtn.disabled = false;
-        setState('speak');
+            setState('speak');
         audio.play().catch(function () {});
         audio.onended = function () { speakQueue(); };
       }).catch(function (err) {
@@ -431,8 +428,7 @@
       askStream(text)
         .then(function (reply) {
           lastReply = reply;
-          replayBtn.disabled = false;
-          add('bot', t('botLabel', 'مساعد مغربي'), reply);
+                add('bot', t('botLabel', 'مساعد مغربي'), reply);
           say(t('answered', '...'));
           return speakReply(reply).then(function () {
             if (!voiceFailed) say(t('voiceOk', ''));
@@ -453,8 +449,7 @@
               var reply = (d && d.reply) ? String(d.reply) : '';
               if (!reply) throw new Error('empty');
               lastReply = reply;
-              replayBtn.disabled = false;
-              add('bot', t('botLabel', 'مساعد مغربي'), reply);
+                        add('bot', t('botLabel', 'مساعد مغربي'), reply);
               say(t('answered', '...'));
               if (spokeAny) return 'ok';
               return speakReply(reply).then(function () {
@@ -485,15 +480,6 @@
       ask(v);
     });
 
-    replayBtn.addEventListener('click', function () {
-      if (!lastReply) return;
-      say(t('replaying', '…'));
-      speakReply(lastReply).then(function () { if (!voiceFailed) say(t('replayed', '')); voiceFailed = false; })
-        .catch(function (err) {
-          if (err && err.code === 'local') return;
-          say(err && err.code === 'tts' ? t('voiceUnavailable', '') : t('replayFail', ''), true);
-        });
-    });
 
     var voiceModeBtn = document.getElementById('voice-mode');
     if (voiceModeBtn) {
@@ -530,7 +516,6 @@
         speechActive = false;
         spokeAny = false;
         lastReply = '';
-        replayBtn.disabled = true;
         stopBtn.disabled = true;
         audio.hidden = true;
         if (currentUrl) { try { URL.revokeObjectURL(currentUrl); } catch (e4) {} currentUrl = null; }
