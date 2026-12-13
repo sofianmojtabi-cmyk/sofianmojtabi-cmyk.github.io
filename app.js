@@ -313,7 +313,6 @@
           var obj;
           try { obj = JSON.parse(line.slice(5).trim()); } catch (e) { return; }
           if (obj && typeof obj.sentence === 'string' && obj.sentence) {
-            enqueue(obj.sentence);
             full += (full ? ' ' : '') + obj.sentence;
           }
           if (obj && obj.done) {
@@ -366,7 +365,14 @@
           replayBtn.disabled = false;
           add('bot', t('botLabel', 'مساعد مغربي'), reply);
           say(t('answered', '...'));
-          return drained().then(function () { if (!voiceFailed && audio.currentSrc) say(t('voiceOk', '')); voiceFailed = false; });
+          return voiceStream(reply).then(function () { return drained(); }).then(function () {
+            if (!voiceFailed) say(t('voiceOk', ''));
+            voiceFailed = false;
+          }).catch(function (err2) {
+            if (err2 && err2.code === 'local') return;
+            voiceFailed = true;
+            say(t('voiceUnavailable', ''), true);
+          });
         })
         .catch(function (err) {
           if (err && err.code === 'limit') {
