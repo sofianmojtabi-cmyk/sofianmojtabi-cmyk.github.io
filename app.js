@@ -91,9 +91,12 @@
     return new Promise(function (resolve) {
       var SS = window.speechSynthesis;
       if (!SS) { resolve('none'); return; }
+      var voices = SS.getVoices() || [];
+      if (!voices.length) { resolve('none'); return; }
       var parts = String(text || '').match(/[^.!؟…\n]+[.!؟…]?/g) || [String(text || '')];
       var i = 0;
       var done = false;
+      var started = false;
       function finish(how) { if (done) return; done = true; resolve(how); }
       function next() {
         if (i >= parts.length) { finish('ok'); return; }
@@ -111,7 +114,11 @@
         }
         u.onend = function () { next(); };
         u.onerror = function () { finish('err'); };
+        u.onstart = function () { started = true; };
         try { SS.speak(u); } catch (e) { finish('err'); }
+        setTimeout(function () {
+          if (!started && !done) { try { SS.cancel(); } catch (e3) {} finish('silent'); }
+        }, 2500);
       }
       try { SS.cancel(); } catch (e2) {}
       next();
