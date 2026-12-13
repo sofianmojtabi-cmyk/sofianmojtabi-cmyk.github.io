@@ -237,3 +237,9 @@ form.chat textarea { width: 100%; }
 }
 .co-slogan{margin:-0.6rem 0 1.5rem;font-size:1.05rem;color:#b9c8bf}
 .co-handle{display:inline-block;margin-top:.4rem;font-family:system-ui,sans-serif;font-size:1.02rem;color:var(--terra);text-decoration:none}
+/* information page: tighten the rhythm */
+.co-hero{padding:2.4rem 0 2.2rem}
+.co-hero h1{margin-bottom:1rem}
+.co-slogan{margin:-.3rem 0 1.25rem}
+.co-facts{padding:.9rem 0 1.6rem}
+.co-fact{padding:.9rem 0}
