@@ -378,7 +378,7 @@
         if (quietTimer) clearTimeout(quietTimer);
         quietTimer = setTimeout(function () {
           if (listening) { try { rec.stop(); } catch (e2) {} }
-        }, 2500);
+        }, 1200);
       }
       stopListening = function () {
         if (quietTimer) { clearTimeout(quietTimer); quietTimer = null; }
@@ -481,11 +481,11 @@
       }
       audio.addEventListener('ended', function () {
         if (speechActive || busy) return;
-        if (callMode) setTimeout(function () { try { rec.start(); } catch (e) {} }, 700);
+        if (callMode) setTimeout(function () { try { rec.start(); } catch (e) {} }, 300);
       });
       resumeListen = function () {
         if (!callMode || listening || busy) return;
-        setTimeout(function () { if (callMode && !listening && !busy) { try { rec.start(); } catch (e) {} } }, 700);
+        setTimeout(function () { if (callMode && !listening && !busy) { try { rec.start(); } catch (e) {} } }, 300);
       };
       afterAnswer = function () {
         if (callMode && !listening) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
