@@ -871,11 +871,9 @@
           startListen();
         });
       }
-      var ring = document.getElementById('ring');
       var ringTimer = null;
       function stopRing() {
         if (ringTimer) { clearTimeout(ringTimer); ringTimer = null; }
-        if (ring) { try { ring.pause(); ring.currentTime = 0; } catch (e) {} }
       }
       function unlockAudio() {
         try {
@@ -888,7 +886,6 @@
             s.buffer = b; s.connect(cueCtx.destination); s.start(0);
           }
         } catch (e) {}
-        if (ring) { try { ring.load(); ring.currentTime = 0; var pr = ring.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e2) {} }
       }
 
       var meter = { active: false, ctx: null, analyser: null, stream: null, lastLoud: 0, spoke: false };
@@ -950,19 +947,15 @@
           if (ct.indexOf('audio') === 0) return r.blob();
           return null;
         }).catch(function () { return null; }) : (greetText ? 'device' : null);
-        ringTimer = setTimeout(function () {
-          stopRing();
+        if (!greetReady) { startListen(); return; }
+        greetReady.then(function (blob) {
           if (!callMode) return;
-          if (!greetReady) { startListen(); return; }
-          greetReady.then(function (blob) {
-            if (!callMode) return;
-            if (blob === 'device') {
-              return deviceSpeak(greetText).then(function () { if (callMode) startListen(); });
-            }
-            if (blob) { pending.push({ blob: blob }); if (!speechActive) speakQueue(); }
-            return drained().then(function () { if (callMode) startListen(); });
-          }).catch(function () { if (callMode) startListen(); });
-        }, 1600);
+          if (blob === 'device') {
+            return deviceSpeak(greetText).then(function () { if (callMode) startListen(); });
+          }
+          if (blob) { pending.push({ blob: blob }); if (!speechActive) speakQueue(); }
+          return drained().then(function () { if (callMode) startListen(); });
+        }).catch(function () { if (callMode) startListen(); });
       }
       if (callBtn) {
         callBtn.addEventListener('click', function () {
