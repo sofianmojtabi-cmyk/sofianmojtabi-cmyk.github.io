@@ -414,7 +414,7 @@
           busy = false;
           sendBtn.disabled = false;
           var a = document.activeElement;
-          if (a === document.body || form.contains(a)) box.focus();
+          if (!inCall && (a === document.body || form.contains(a))) box.focus();
           if (typeof afterAnswer === 'function') afterAnswer();
           if (inCall && typeof resumeListen === 'function') resumeListen();
         });
@@ -423,7 +423,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = (box.value || '').trim();
-      if (!v) { say(t('emptyWarn', ''), true); box.focus(); return; }
+      if (!v) { say(t('emptyWarn', ''), true); if (!inCall) box.focus(); return; }
       ask(v);
     });
 
@@ -500,8 +500,26 @@
         mic.setAttribute('aria-pressed', on ? 'true' : 'false');
         mic.textContent = on ? t('micStop', 'Stop') : t('mic', 'Speak');
       }
+      function callQuiet(on) {
+        var ms = document.getElementById('mic-state');
+        var targets = [statusEl, ms];
+        for (var qi = 0; qi < targets.length; qi++) {
+          var el = targets[qi];
+          if (!el) continue;
+          if (on) {
+            el.setAttribute('aria-live', 'off');
+            el.setAttribute('role', 'presentation');
+            el.setAttribute('aria-atomic', 'false');
+          } else {
+            el.setAttribute('aria-live', 'polite');
+            el.setAttribute('role', 'status');
+          }
+        }
+      }
+
       function setCall(on) {
         inCall = on;
+        callQuiet(on);
         if (callHelpEl) callHelpEl.hidden = !on;
         if (callLive) callLive.hidden = !on;
         if (statusEl) statusEl.setAttribute('aria-live', on ? 'off' : 'polite');
@@ -831,8 +849,11 @@
         ringTimer = setTimeout(function () {
           stopRing();
           if (!callMode) return;
-          announceOnce(t('callConnected', ''));
-          startListen();
+          var greet = t('callGreet', '');
+          if (!greet) { startListen(); return; }
+          voiceStream(greet).then(function () { return drained(); }).then(function () {
+            if (callMode) startListen();
+          }).catch(function () { if (callMode) startListen(); });
         }, 1600);
       }
       if (callBtn) {
