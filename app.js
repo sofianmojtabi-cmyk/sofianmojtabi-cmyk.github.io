@@ -378,7 +378,7 @@
         if (quietTimer) clearTimeout(quietTimer);
         quietTimer = setTimeout(function () {
           if (listening) { try { rec.stop(); } catch (e2) {} }
-        }, 1200);
+        }, 800);
       }
       stopListening = function () {
         if (quietTimer) { clearTimeout(quietTimer); quietTimer = null; }
