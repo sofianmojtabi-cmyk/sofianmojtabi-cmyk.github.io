@@ -123,3 +123,10 @@ footer .langs a[aria-current="true"]{background:var(--gold);color:#20180a;border
 .langsel{font:inherit;font-weight:800;font-size:1rem;padding:.5rem .9rem;border-radius:999px;border:2px solid #3c5348;background:var(--paper);color:var(--ink);min-height:44px}
 .langsel:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
 footer .langsel{background:#132019;color:#f2ece0;border-color:#3c5348}
+.startwrap{max-width:44rem}
+.waysin{list-style:none;margin:1.6rem 0 0;padding:0;display:grid;gap:.9rem}
+.waysin a{display:block;text-decoration:none;background:var(--paper);border:2px solid var(--line);border-left:8px solid var(--green-dk);border-radius:var(--r);padding:1rem 1.2rem;color:var(--ink)}
+html[dir="rtl"] .waysin a{border-left:2px solid var(--line);border-right:8px solid var(--green-dk)}
+.waysin a:hover{background:#fff;border-color:var(--gold)}
+.waysin-title{display:block;font-size:1.25rem;font-weight:900;color:var(--green-dk)}
+.waysin-note{display:block;color:var(--ink-soft);margin-top:.2rem}
