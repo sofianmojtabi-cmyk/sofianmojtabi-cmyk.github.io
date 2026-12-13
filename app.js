@@ -846,13 +846,20 @@
         setCall(true);
         say(t('callStarting', ''));
         unlockAudio();
+        var greetText = t('callGreet', '');
+        var greetReady = greetText ? voiceRequest(greetText).then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (ct.indexOf('audio') === 0) return r.blob();
+          return null;
+        }).catch(function () { return null; }) : null;
         ringTimer = setTimeout(function () {
           stopRing();
           if (!callMode) return;
-          var greet = t('callGreet', '');
-          if (!greet) { startListen(); return; }
-          voiceStream(greet).then(function () { return drained(); }).then(function () {
-            if (callMode) startListen();
+          if (!greetReady) { startListen(); return; }
+          greetReady.then(function (blob) {
+            if (!callMode) return;
+            if (blob) { pending.push({ blob: blob }); if (!speechActive) speakQueue(); }
+            return drained().then(function () { if (callMode) startListen(); });
           }).catch(function () { if (callMode) startListen(); });
         }, 1600);
       }
