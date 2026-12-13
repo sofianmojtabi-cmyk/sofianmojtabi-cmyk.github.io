@@ -185,7 +185,7 @@
       return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ text: text, sid: sidFor(), stream: true })
+        body: JSON.stringify({ text: text, sid: sidFor(), stream: true, mode: inCall ? 'call' : 'chat' })
       }, 20000).then(function (res) {
         if (res.status === 429) { var e = new Error('limit'); e.code = 'limit'; throw e; }
         if (!res.ok || !res.body || !res.body.getReader) throw new Error('nostream');
@@ -229,7 +229,7 @@
       return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ text: text, sid: sidFor() })
+        body: JSON.stringify({ text: text, sid: sidFor(), mode: inCall ? 'call' : 'chat' })
       }, 15000).then(function (r) {
         if (r.status === 429) { var e = new Error('limit'); e.code = 'limit'; throw e; }
         return r.json();
@@ -264,8 +264,7 @@
               lastReply = reply;
               replayBtn.disabled = false;
               add('bot', t('botLabel', 'مساعد مغربي'), reply);
-              if (d.ok === false) say(t('answeredBusy', ''), true);
-              else say(t('answered', '...'));
+              say(t('answered', '...'));
               if (spokeAny) return 'ok';
               return play(reply).then(function (r) {
                 say(r === 'blocked' ? t('voiceTap', '') : t('voiceOk', ''));
@@ -413,7 +412,7 @@
         var v = (finalText || '').trim();
         finalText = '';
         if (v && callMode && isHangup(v)) { endCall(true); return; }
-        if (v) { box.value = v; ask(v); return; }
+        if (v || (callMode && !busy)) { box.value = v; ask(v); return; }
         if (callMode && !busy) {
           setTimeout(function () { try { rec.start(); } catch (e) {} }, 300);
         }
