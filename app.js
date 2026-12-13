@@ -223,7 +223,8 @@
         .then(function () {
           busy = false;
           sendBtn.disabled = false;
-          box.focus();
+          var a = document.activeElement;
+          if (a === document.body || form.contains(a)) box.focus();
           if (typeof afterAnswer === 'function') afterAnswer();
         });
     }
@@ -333,6 +334,42 @@
         if (ringTimer) { clearTimeout(ringTimer); ringTimer = null; }
         if (ring) { try { ring.pause(); ring.currentTime = 0; } catch (e) {} }
       }
+      function fetchWelcome(url) {
+        var timer = new Promise(function (_, rej) {
+          setTimeout(function () { rej(new Error('slow')); }, 4000);
+        });
+        var got = fetch(url).then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (ct.indexOf('audio') !== 0) throw new Error('noaudio');
+          return r.blob();
+        });
+        return Promise.race([got, timer]);
+      }
+
+      function playWelcome() {
+        var urls = [API + '?a=welcome&site=1', API + '/welcome?site=1'];
+        var i = 0;
+        function attempt() {
+          if (i >= urls.length) return Promise.resolve('skip');
+          var u = urls[i++];
+          return fetchWelcome(u).then(function (blob) {
+            if (!callMode) return 'ended';
+            if (currentUrl) URL.revokeObjectURL(currentUrl);
+            currentUrl = URL.createObjectURL(blob);
+            audio.hidden = false;
+            audio.src = currentUrl;
+            return new Promise(function (res) {
+              var done = false;
+              function fin(v) { if (!done) { done = true; res(v); } }
+              audio.onended = function () { fin('ok'); };
+              setTimeout(function () { fin('timeout'); }, 30000);
+              audio.play().catch(function () { fin('blocked'); });
+            });
+          }).catch(function () { return attempt(); });
+        }
+        return attempt();
+      }
+
       function beginCall() {
         callMode = true;
         callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -343,7 +380,13 @@
           stopRing();
           if (!callMode) return;
           say(t('callConnected', ''));
-          startListen();
+          var started = false;
+          function go() {
+            if (started || !callMode) return;
+            started = true;
+            startListen();
+          }
+          playWelcome().then(go).catch(go);
         }, 7000);
       }
       if (callBtn) {
