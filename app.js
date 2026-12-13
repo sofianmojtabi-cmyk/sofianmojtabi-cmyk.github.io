@@ -77,6 +77,41 @@
     } catch (e) { return false; }
   }
 
+  var deviceVoice = false;
+  try { deviceVoice = localStorage.getItem('sxp_voice') === 'device'; } catch (e) { deviceVoice = false; }
+
+  function deviceSpeak(text) {
+    return new Promise(function (resolve) {
+      var SS = window.speechSynthesis;
+      if (!SS) { resolve('none'); return; }
+      var parts = String(text || '').match(/[^.!؟…\n]+[.!؟…]?/g) || [String(text || '')];
+      var i = 0;
+      var done = false;
+      function finish(how) { if (done) return; done = true; resolve(how); }
+      function next() {
+        if (i >= parts.length) { finish('ok'); return; }
+        var piece = String(parts[i] || '').trim();
+        i++;
+        if (!piece) { next(); return; }
+        var u = new SpeechSynthesisUtterance(piece);
+        var lang = document.documentElement.getAttribute('lang') || 'ar-MA';
+        u.lang = lang.indexOf('ar') === 0 ? 'ar-MA' : lang;
+        u.rate = 1;
+        var vs = SS.getVoices() || [];
+        for (var vi = 0; vi < vs.length; vi++) {
+          var vl = String(vs[vi].lang || '').toLowerCase();
+          if (vl.indexOf('ar') === 0) { u.voice = vs[vi]; break; }
+        }
+        u.onend = function () { next(); };
+        u.onerror = function () { finish('err'); };
+        try { SS.speak(u); } catch (e) { finish('err'); }
+      }
+      try { SS.cancel(); } catch (e2) {}
+      next();
+      setTimeout(function () { if (!done) finish('timeout'); }, 60000);
+    });
+  }
+
   function grabAudio(text) {
     return voiceRequest(text).then(function (r) {
       var ct = r.headers.get('content-type') || '';
@@ -95,6 +130,11 @@
         throw err;
       });
     });
+  }
+
+  function speakReply(text) {
+    if (deviceVoice) return deviceSpeak(text).then(function () { return 'ok'; });
+    return voiceStream(text).then(function () { return drained(); });
   }
 
   var form = document.getElementById('chat-form');
@@ -372,7 +412,7 @@
           replayBtn.disabled = false;
           add('bot', t('botLabel', 'مساعد مغربي'), reply);
           say(t('answered', '...'));
-          return voiceStream(reply).then(function () { return drained(); }).then(function () {
+          return speakReply(reply).then(function () {
             if (!voiceFailed) say(t('voiceOk', ''));
             voiceFailed = false;
           }).catch(function (err2) {
@@ -395,9 +435,7 @@
               add('bot', t('botLabel', 'مساعد مغربي'), reply);
               say(t('answered', '...'));
               if (spokeAny) return 'ok';
-              return voiceStream(reply).then(function () {
-                return drained();
-              }).then(function () {
+              return speakReply(reply).then(function () {
                 if (!voiceFailed) say(t('voiceOk', ''));
                 voiceFailed = false;
                 return 'ok';
@@ -430,12 +468,24 @@
     replayBtn.addEventListener('click', function () {
       if (!lastReply) return;
       say(t('replaying', '…'));
-      voiceStream(lastReply).then(function () { return drained(); }).then(function () { if (!voiceFailed) say(t('replayed', '')); voiceFailed = false; })
+      speakReply(lastReply).then(function () { if (!voiceFailed) say(t('replayed', '')); voiceFailed = false; })
         .catch(function (err) {
           if (err && err.code === 'local') return;
           say(err && err.code === 'tts' ? t('voiceUnavailable', '') : t('replayFail', ''), true);
         });
     });
+
+    var voiceModeBtn = document.getElementById('voice-mode');
+    if (voiceModeBtn) {
+      voiceModeBtn.setAttribute('aria-pressed', deviceVoice ? 'true' : 'false');
+      voiceModeBtn.addEventListener('click', function () {
+        deviceVoice = !deviceVoice;
+        try { localStorage.setItem('sxp_voice', deviceVoice ? 'device' : 'her'); } catch (e0) {}
+        voiceModeBtn.setAttribute('aria-pressed', deviceVoice ? 'true' : 'false');
+        if (deviceVoice) { try { window.speechSynthesis.cancel(); } catch (e1) {} }
+        say(t(deviceVoice ? 'voiceModeOn' : 'voiceModeOff', ''));
+      });
+    }
 
     var wipeBtn = document.getElementById('wipe');
     if (wipeBtn) {
@@ -847,17 +897,20 @@
         say(t('callStarting', ''));
         unlockAudio();
         var greetText = t('callGreet', '');
-        var greetReady = greetText ? voiceRequest(greetText).then(function (r) {
+        var greetReady = (greetText && !deviceVoice) ? voiceRequest(greetText).then(function (r) {
           var ct = r.headers.get('content-type') || '';
           if (ct.indexOf('audio') === 0) return r.blob();
           return null;
-        }).catch(function () { return null; }) : null;
+        }).catch(function () { return null; }) : (greetText ? 'device' : null);
         ringTimer = setTimeout(function () {
           stopRing();
           if (!callMode) return;
           if (!greetReady) { startListen(); return; }
           greetReady.then(function (blob) {
             if (!callMode) return;
+            if (blob === 'device') {
+              return deviceSpeak(greetText).then(function () { if (callMode) startListen(); });
+            }
             if (blob) { pending.push({ blob: blob }); if (!speechActive) speakQueue(); }
             return drained().then(function () { if (callMode) startListen(); });
           }).catch(function () { if (callMode) startListen(); });
