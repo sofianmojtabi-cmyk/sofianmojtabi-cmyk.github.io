@@ -140,14 +140,14 @@
     }
 
     function speakQueue() {
-      var p = pending.shift();
-      if (!p) {
+      if (!pending.length) {
         speechActive = false;
         if (speakIdle) { var f = speakIdle; speakIdle = null; f(); }
         return;
       }
       speechActive = true;
-      p.then(function (blob) {
+      var sentence = pending.shift();
+      grabAudio(voiceUrl(sentence)).then(function (blob) {
         if (!blob) { speakQueue(); return; }
         if (currentUrl) URL.revokeObjectURL(currentUrl);
         currentUrl = URL.createObjectURL(blob);
@@ -157,15 +157,15 @@
         replayBtn.disabled = false;
         audio.play().catch(function () {});
         audio.onended = function () { speakQueue(); };
+      }).catch(function (err) {
+        if (err && err.code === 'tts') say(t('voiceUnavailable', ''), true);
+        speakQueue();
       });
     }
 
     function enqueue(text) {
       spokeAny = true;
-      pending.push(grabAudio(voiceUrl(text)).catch(function (err) {
-        if (err && err.code === 'tts') say(t('voiceUnavailable', ''), true);
-        return null;
-      }));
+      pending.push(text);
       if (!speechActive) speakQueue();
     }
 
