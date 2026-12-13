@@ -732,8 +732,9 @@
       }
 
       function startListen() {
+        if (window.SpeechRecognition || window.webkitSpeechRecognition) { startRecogniser(); return; }
         if (recSupported()) { recStart(); return; }
-        startRecogniser();
+        say(t('micUnsupported', ''), true);
       }
       if (mic) {
         mic.addEventListener('click', function () {
