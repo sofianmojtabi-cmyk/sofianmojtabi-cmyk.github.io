@@ -205,29 +205,42 @@
           startListen();
         });
       }
+      var ring = document.getElementById('ring');
+      var ringTimer = null;
+      function stopRing() {
+        if (ringTimer) { clearTimeout(ringTimer); ringTimer = null; }
+        if (ring) { try { ring.pause(); ring.currentTime = 0; } catch (e) {} }
+      }
+      function beginCall() {
+        callMode = true;
+        setCall(true);
+        say(t('callStarting', ''));
+        if (ring) { try { ring.currentTime = 0; ring.play().catch(function () {}); } catch (e) {} }
+        ringTimer = setTimeout(function () {
+          stopRing();
+          if (!callMode) return;
+          say(t('callConnected', ''));
+          startListen();
+        }, 7000);
+      }
       if (callBtn) {
         callBtn.addEventListener('click', function () {
           if (callMode) {
             callMode = false;
             setCall(false);
+            stopRing();
             try { rec.stop(); } catch (e) {}
             say(t('callEnded', ''));
             return;
           }
-          callMode = true;
-          setCall(true);
-          say(t('callStarting', ''));
-          startListen();
+          beginCall();
         });
       }
       audio.addEventListener('ended', function () {
         if (callMode) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
       });
       if (location.search.indexOf('call=1') !== -1 && callBtn) {
-        callMode = true;
-        setCall(true);
-        say(t('callStarting', ''));
-        setTimeout(startListen, 400);
+        beginCall();
       }
     }  }
 
