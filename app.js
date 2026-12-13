@@ -292,6 +292,34 @@
       if (mic) mic.hidden = false;
       if (callBtn) callBtn.hidden = false;
 
+      function isHangup(text) {
+        var s = String(text || '')
+          .replace(/[\u064B-\u0652\u0640]/g, '')
+          .replace(/[.,!?؟؛;:\u060C]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!s) return false;
+        var words = s.split(' ');
+        if (words.length > 3) return false;
+        var exact = ['قطع الاتصال', 'قطع اتصال', 'قطع', 'سالا', 'سالى', 'حبس', 'وقف', 'سالا الاتصال', 'قطع الاتصال دابا', 'قطع الاتصال عافاك'];
+        for (var i = 0; i < exact.length; i++) { if (s === exact[i]) return true; }
+        if (words.length <= 3 && (s.indexOf('قطع الاتصال') === 0 || s.indexOf('قطع اتصال') === 0)) return true;
+        return false;
+      }
+
+      function endCall(byVoice) {
+        callMode = false;
+        callSid = null;
+        setCall(false);
+        stopRing();
+        try { rec.stop(); } catch (e) {}
+        try { audio.pause(); } catch (e) {}
+        pending.length = 0;
+        speechActive = false;
+        spokeAny = false;
+        announceOnce(t('callEnded', ''));
+      }
+
       rec.onstart = function () {
         listening = true;
         setMic(true);
@@ -323,6 +351,7 @@
         setMic(false);
         var v = (finalText || '').trim();
         finalText = '';
+        if (v && callMode && isHangup(v)) { endCall(true); return; }
         if (v) { box.value = v; ask(v); return; }
         if (callMode && !busy) {
           setTimeout(function () { try { rec.start(); } catch (e) {} }, 300);
@@ -382,12 +411,7 @@
       if (callBtn) {
         callBtn.addEventListener('click', function () {
           if (callMode) {
-            callMode = false;
-            callSid = null;
-            setCall(false);
-            stopRing();
-            try { rec.stop(); } catch (e) {}
-            say(t('callEnded', ''));
+            endCall(false);
             return;
           }
           beginCall();
