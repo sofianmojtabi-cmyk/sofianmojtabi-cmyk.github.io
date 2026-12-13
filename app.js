@@ -382,8 +382,11 @@
               add('bot', t('botLabel', 'مساعد مغربي'), reply);
               say(t('answered', '...'));
               if (spokeAny) return 'ok';
-              return play(reply).then(function (r) {
-                say(r === 'blocked' ? t('voiceTap', '') : t('voiceOk', ''));
+              return voiceStream(reply).then(function () {
+                return drained();
+              }).then(function () {
+                if (!voiceFailed) say(t('voiceOk', ''));
+                voiceFailed = false;
                 return 'ok';
               }).catch(function (err) {
                 if (err && err.code === 'local') { voiceFailed = true; return 'ok'; }
@@ -414,7 +417,7 @@
     replayBtn.addEventListener('click', function () {
       if (!lastReply) return;
       say(t('replaying', '…'));
-      play(lastReply).then(function () { say(t('replayed', '')); })
+      voiceStream(lastReply).then(function () { return drained(); }).then(function () { if (!voiceFailed) say(t('replayed', '')); voiceFailed = false; })
         .catch(function (err) {
           if (err && err.code === 'local') return;
           say(err && err.code === 'tts' ? t('voiceUnavailable', '') : t('replayFail', ''), true);
