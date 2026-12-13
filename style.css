@@ -41,7 +41,8 @@ a:hover{color:var(--terra)}
 .cta-row{display:flex;flex-wrap:wrap;gap:.8rem;margin:0}
 .btn{display:inline-block;background:var(--green);color:#06231a;text-decoration:none;font-weight:900;padding:.9rem 1.5rem;border-radius:var(--r);border:3px solid #1c8a5c;font-size:1.1rem}
 .btn:hover{background:#4bd79a;color:#06231a}
-.btn.alt{background:transparent;color:#fff;border-color:#6d8177}
+.btn.alt{background:transparent;color:#0d2019;border-color:#1c8a5c}
+.hero .btn.alt,.incall .btn.alt{color:#fff;border-color:#6d8177}
 .btn.alt:hover{background:#1b2b23;color:#fff}
 
 section{padding:1.7rem 0}
