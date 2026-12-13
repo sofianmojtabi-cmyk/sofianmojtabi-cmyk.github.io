@@ -859,7 +859,7 @@
           }
           var heard = (d && d.text) ? String(d.text).trim() : '';
           if (!heard) { say(t('micHeardNothing', ''), true); return; }
-          ask(heard, { silentUser: true });
+          ask(heard);
         }).catch(function (err) {
           if (err && err.code === 'noroute') { say(t('micUnsupported', ''), true); return; }
           say(t('micHeardNothing', ''), true);
@@ -876,8 +876,9 @@
         mic.addEventListener('click', function () {
           if (recorder.mr) { recStop(true); return; }
           if (listening) { rec.stop(); return; }
-          if (!callMode) { if (callBtn) { callBtn.click(); } return; }
-          startListen();
+          if (recSupported()) { recStart(); return; }
+          if (window.SpeechRecognition || window.webkitSpeechRecognition) { startRecogniser(); return; }
+          say(t('micUnsupported', ''), true);
         });
       }
       var ringTimer = null;
