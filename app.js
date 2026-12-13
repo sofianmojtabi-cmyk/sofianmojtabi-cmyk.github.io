@@ -459,14 +459,27 @@
         if (ringTimer) { clearTimeout(ringTimer); ringTimer = null; }
         if (ring) { try { ring.pause(); ring.currentTime = 0; } catch (e) {} }
       }
+      function unlockAudio() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!cueCtx) cueCtx = new AC();
+            if (cueCtx.state === 'suspended') cueCtx.resume();
+            var b = cueCtx.createBuffer(1, 1, 22050);
+            var s = cueCtx.createBufferSource();
+            s.buffer = b; s.connect(cueCtx.destination); s.start(0);
+          }
+        } catch (e) {}
+        if (ring) { try { ring.load(); ring.currentTime = 0; var pr = ring.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e2) {} }
+      }
+
       function beginCall() {
         callMode = true;
         callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-        startMeter();
-
         setCall(true);
         say(t('callStarting', ''));
-        if (ring) { try { ring.currentTime = 0; ring.play().catch(function () {}); } catch (e) {} }
+        unlockAudio();
+        startMeter();
         ringTimer = setTimeout(function () {
           stopRing();
           if (!callMode) return;
@@ -496,8 +509,23 @@
       };
       if (location.search.indexOf('call=1') !== -1 && callBtn) {
         callBtn.setAttribute('data-ready', '1');
+        setTimeout(function () { try { callBtn.focus(); } catch (e) {} }, 60);
       }
     }  }
+
+  (function () {
+    var btn = document.getElementById('call');
+    if (!btn) return;
+    if (window.SpeechRecognition || window.webkitSpeechRecognition) return;
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var s = document.getElementById('status');
+      var node = document.getElementById('i18n');
+      var S2 = {};
+      try { S2 = JSON.parse(node.textContent); } catch (e) {}
+      if (s) { s.textContent = S2.noSR || ''; s.className = 'status err'; }
+    });
+  })();
 
   var playButtons = document.querySelectorAll('[data-play-audio]');
   for (var i = 0; i < playButtons.length; i++) {
