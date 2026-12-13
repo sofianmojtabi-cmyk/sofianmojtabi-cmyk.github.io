@@ -57,6 +57,16 @@
 
     var inCall = false;
     var callSid = null;
+    var callHelpEl = document.getElementById('call-help');
+
+    function announceOnce(msg) {
+      statusEl.textContent = msg;
+      statusEl.className = 'status';
+      statusEl.setAttribute('aria-live', 'assertive');
+      setTimeout(function () {
+        statusEl.setAttribute('aria-live', inCall ? 'off' : 'polite');
+      }, 4000);
+    }
 
     function sidFor() {
       return (inCall && callSid) ? callSid : sid();
@@ -269,6 +279,7 @@
       }
       function setCall(on) {
         inCall = on;
+        if (callHelpEl) callHelpEl.hidden = !on;
         if (statusEl) statusEl.setAttribute('aria-live', on ? 'off' : 'polite');
         if (!callBtn) return;
         var label = on ? t('callEnd', 'End call') : t('callLabel', 'Voice call');
@@ -351,13 +362,14 @@
       function beginCall() {
         callMode = true;
         callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        if (callBtn) setTimeout(function () { try { callBtn.focus(); } catch (e) {} }, 50);
         setCall(true);
         say(t('callStarting', ''));
         if (ring) { try { ring.currentTime = 0; ring.play().catch(function () {}); } catch (e) {} }
         ringTimer = setTimeout(function () {
           stopRing();
           if (!callMode) return;
-          say(t('callConnected', ''));
+          announceOnce(t('callConnected', ''));
           var started = false;
           function go() {
             if (started || !callMode) return;
