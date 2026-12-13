@@ -235,3 +235,4 @@ form.chat textarea { width: 100%; }
   .co-fact{grid-template-columns:1fr;gap:.1rem;padding:.85rem 0}
   .co-fact dd{font-size:1.05rem}
 }
+.co-slogan{margin:-0.6rem 0 1.5rem;font-size:1.05rem;color:#b9c8bf}
