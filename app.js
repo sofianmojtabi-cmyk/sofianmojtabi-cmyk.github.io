@@ -45,6 +45,11 @@
     var lastReply = '';
     var currentUrl = null;
     var busy = false;
+    var speechActive = false;
+    var pending = [];
+    var speakIdle = null;
+    var spokeAny = false;
+    var afterAnswer = null;
 
     function say(msg, isErr) {
       statusEl.textContent = msg;
@@ -81,39 +86,127 @@
       });
     }
 
+    function speakQueue() {
+      var p = pending.shift();
+      if (!p) {
+        speechActive = false;
+        if (speakIdle) { var f = speakIdle; speakIdle = null; f(); }
+        return;
+      }
+      speechActive = true;
+      p.then(function (blob) {
+        if (!blob) { speakQueue(); return; }
+        if (currentUrl) URL.revokeObjectURL(currentUrl);
+        currentUrl = URL.createObjectURL(blob);
+        audio.hidden = false;
+        audio.src = currentUrl;
+        stopBtn.disabled = false;
+        replayBtn.disabled = false;
+        audio.play().catch(function () {});
+        audio.onended = function () { speakQueue(); };
+      });
+    }
+
+    function enqueue(text) {
+      spokeAny = true;
+      pending.push(grabAudio(voiceUrl(text)).catch(function () { return null; }));
+      if (!speechActive) speakQueue();
+    }
+
+    function drained() {
+      return new Promise(function (res) {
+        if (!speechActive && !pending.length) { res('ok'); return; }
+        speakIdle = function () { res('ok'); };
+      });
+    }
+
+    function askStream(text) {
+      return fetch(API + '/webchat', {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ text: text, sid: sid(), stream: true })
+      }).then(function (res) {
+        if (!res.ok || !res.body || !res.body.getReader) throw new Error('nostream');
+        var reader = res.body.getReader();
+        var dec = new TextDecoder();
+        var buf = '';
+        var full = '';
+        var done = false;
+        function handle(frame) {
+          var line = frame.trim();
+          if (line.indexOf('data:') !== 0) return;
+          var obj;
+          try { obj = JSON.parse(line.slice(5).trim()); } catch (e) { return; }
+          if (obj && typeof obj.sentence === 'string' && obj.sentence) {
+            enqueue(obj.sentence);
+            full += (full ? ' ' : '') + obj.sentence;
+          }
+          if (obj && obj.done) {
+            done = true;
+            if (obj.reply) full = String(obj.reply);
+          }
+        }
+        function pump() {
+          return reader.read().then(function (r) {
+            if (r.done) { if (buf.trim()) handle(buf); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var parts = buf.split('\n\n');
+            buf = parts.pop();
+            for (var i = 0; i < parts.length; i++) handle(parts[i]);
+            return pump();
+          });
+        }
+        return pump().then(function () {
+          if (!done || !full) throw new Error('incomplete');
+          return full;
+        });
+      });
+    }
+
+    function askPlain(text) {
+      return fetch(API + '/webchat', {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ text: text, sid: sid() })
+      }).then(function (r) { return r.json(); });
+    }
+
     function ask(text) {
       if (busy) return;
       busy = true;
       sendBtn.disabled = true;
       add('user', t('youLabel', 'You'), text);
       box.value = '';
-      say(t('thinking', '…'));
-      fetch(API + '/webchat', {
-        method: 'POST',
-        headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ text: text, sid: sid() })
-      })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          var reply = (d && d.reply) ? String(d.reply) : '';
-          if (!reply) throw new Error('empty');
+      say(t('thinking', '...'));
+      askStream(text)
+        .then(function (reply) {
           lastReply = reply;
           add('bot', t('botLabel', 'Bot'), reply);
-          if (d.ok === false) say(t('answeredBusy', ''), true);
-          else say(t('answered', '…'));
-          return play(reply).then(function (r) {
-            say(r === 'blocked' ? t('voiceTap', '') : t('voiceOk', ''));
-          }).catch(function () {
-            say(t('voiceFail', ''), true);
-          });
+          say(t('answered', '...'));
+          return drained().then(function () { say(t('voiceOk', '')); });
         })
         .catch(function () {
-          say(t('netFail', ''), true);
+          return askPlain(text)
+            .then(function (d) {
+              var reply = (d && d.reply) ? String(d.reply) : '';
+              if (!reply) throw new Error('empty');
+              lastReply = reply;
+              add('bot', t('botLabel', 'Bot'), reply);
+              if (d.ok === false) say(t('answeredBusy', ''), true);
+              else say(t('answered', '...'));
+              if (spokeAny) return 'ok';
+              return play(reply).then(function (r) {
+                say(r === 'blocked' ? t('voiceTap', '') : t('voiceOk', ''));
+                return 'ok';
+              }).catch(function () { say(t('voiceFail', ''), true); });
+            })
+            .catch(function () { say(t('netFail', ''), true); });
         })
         .then(function () {
           busy = false;
           sendBtn.disabled = false;
           box.focus();
+          if (typeof afterAnswer === 'function') afterAnswer();
         });
     }
 
@@ -237,8 +330,12 @@
         });
       }
       audio.addEventListener('ended', function () {
+        if (speechActive || busy) return;
         if (callMode) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
       });
+      afterAnswer = function () {
+        if (callMode && !listening) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
+      };
       if (location.search.indexOf('call=1') !== -1 && callBtn) {
         beginCall();
       }
