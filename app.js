@@ -283,7 +283,7 @@
           replayBtn.disabled = false;
           add('bot', t('botLabel', 'مساعد مغربي'), reply);
           say(t('answered', '...'));
-          return drained().then(function () { if (!voiceFailed) say(t('voiceOk', '')); voiceFailed = false; });
+          return drained().then(function () { if (!voiceFailed && audio.currentSrc) say(t('voiceOk', '')); voiceFailed = false; });
         })
         .catch(function (err) {
           if (err && err.code === 'limit') {
