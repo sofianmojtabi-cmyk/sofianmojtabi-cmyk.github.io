@@ -247,3 +247,5 @@ form.chat textarea { width: 100%; }
 .co-hero .wrap{text-align:center}
 .co-hero h1{margin-inline:auto;max-width:26ch}
 .co-cta-row{text-align:center}
+.tg-line{margin:.2rem 0 0;text-align:center;font-size:1rem}
+.tg-line a{color:var(--green-dk);font-weight:700}
