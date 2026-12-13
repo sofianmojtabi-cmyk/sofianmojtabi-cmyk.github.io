@@ -153,18 +153,26 @@
       });
     }
 
+    var prefetch = null;
+
     function speakQueue() {
-      if (!pending.length) {
+      if (!pending.length && !prefetch) {
         speechActive = false;
         setState('listen');
         if (speakIdle) { var f = speakIdle; speakIdle = null; f(); }
         return;
       }
       speechActive = true;
-      var sentence = pending.shift();
+      var item = prefetch || { text: pending.shift(), promise: null };
+      prefetch = null;
+      var got = item.promise || grabAudio(voiceUrl(item.text));
+      if (pending.length) {
+        var nt = pending.shift();
+        prefetch = { text: nt, promise: grabAudio(voiceUrl(nt)).catch(function () { return null; }) };
+      }
       say(t('voicePreparing', ''));
       if (typeof stopListening === 'function') stopListening();
-      grabAudio(voiceUrl(sentence)).then(function (blob) {
+      got.then(function (blob) {
         if (!blob) { speakQueue(); return; }
         if (currentUrl) URL.revokeObjectURL(currentUrl);
         currentUrl = URL.createObjectURL(blob);
