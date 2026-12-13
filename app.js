@@ -480,11 +480,11 @@
       }
       audio.addEventListener('ended', function () {
         if (speechActive || busy) return;
-        if (callMode) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
+        if (callMode) setTimeout(function () { try { rec.start(); } catch (e) {} }, 700);
       });
       resumeListen = function () {
         if (!callMode || listening || busy) return;
-        setTimeout(function () { if (callMode && !listening && !busy) { try { rec.start(); } catch (e) {} } }, 400);
+        setTimeout(function () { if (callMode && !listening && !busy) { try { rec.start(); } catch (e) {} } }, 700);
       };
       afterAnswer = function () {
         if (callMode && !listening) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250);
