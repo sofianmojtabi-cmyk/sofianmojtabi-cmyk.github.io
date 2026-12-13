@@ -86,6 +86,17 @@
     var inCall = false;
     var callSid = null;
     var callHelpEl = document.getElementById('call-help');
+    var callLive = document.getElementById('call-live');
+    var callRing = document.getElementById('call-ring');
+    var callState = document.getElementById('call-state');
+
+    function setState(kind) {
+      if (!callLive || !callState) return;
+      callLive.className = 'call-live' + (kind === 'speak' ? ' speak' : kind === 'think' ? ' think' : '');
+      var label = kind === 'speak' ? t('call_state_speak', '') : kind === 'think' ? t('call_state_think', '') : t('call_state_listen', '');
+      if (callState.textContent !== label) callState.textContent = label;
+      if (callRing && kind !== 'listen') callRing.style.setProperty('--lvl', kind === 'speak' ? '1' : '.62');
+    }
     var resumeListen = null;
     var stopListening = null;
 
@@ -145,6 +156,7 @@
     function speakQueue() {
       if (!pending.length) {
         speechActive = false;
+        setState('listen');
         if (speakIdle) { var f = speakIdle; speakIdle = null; f(); }
         return;
       }
@@ -160,6 +172,7 @@
         audio.src = currentUrl;
         stopBtn.disabled = false;
         replayBtn.disabled = false;
+        setState('speak');
         audio.play().catch(function () {});
         audio.onended = function () { speakQueue(); };
       }).catch(function (err) {
@@ -243,6 +256,7 @@
       add('user', t('youLabel', 'You'), text);
       box.value = '';
       say(t('thinking', '...'));
+      setState('think');
       cue();
       askStream(text)
         .then(function (reply) {
@@ -328,6 +342,7 @@
       function setCall(on) {
         inCall = on;
         if (callHelpEl) callHelpEl.hidden = !on;
+        if (callLive) callLive.hidden = !on;
         if (statusEl) statusEl.setAttribute('aria-live', on ? 'off' : 'polite');
         if (!callBtn) return;
         var label = on ? t('callEnd', 'End call') : t('callLabel', 'Voice call');
@@ -460,8 +475,9 @@
         if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
         audio.hidden = false;
         audio.src = '/assets/opening.ogg';
-        audio.play().catch(function () { audio.src = ''; meter.opening = false; cue(); });
-        audio.onended = function () { meter.opening = false; };
+        setState('speak');
+        audio.play().catch(function () { audio.src = ''; meter.opening = false; setState('listen'); cue(); });
+        audio.onended = function () { meter.opening = false; setState('listen'); };
       }
 
       function startMeter() {
@@ -494,11 +510,12 @@
         var peak = 0;
         for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i] - 128); if (v > peak) peak = v; }
         var loud = peak > 14;
+        if (callRing && !speechActive) callRing.style.setProperty('--lvl', String(0.72 + Math.min(peak, 60) / 160));
         var now = performance.now();
         if (loud) {
           meter.lastLoud = now;
           meter.spoke = true;
-          if (meter.opening) { try { audio.pause(); } catch (e3) {} meter.opening = false; if (callMode) setTimeout(function () { try { rec.start(); } catch (e4) {} }, 150); }
+          if (meter.opening) { try { audio.pause(); } catch (e3) {} meter.opening = false; setState('listen'); if (callMode) setTimeout(function () { try { rec.start(); } catch (e4) {} }, 150); }
         } else if (meter.spoke && now - meter.lastLoud > 180 && !speechActive && !busy && !meter.opening) {
           meter.spoke = false;
           playOpening();
