@@ -20,8 +20,14 @@
     }
   }
 
-  function voiceUrl(text) {
-    return API + '/webvoice?text=' + encodeURIComponent(String(text).slice(0, 400));
+  function voiceRequest(text) {
+    return fetchT(API + '/webvoice', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: String(text).slice(0, 400) }),
+      cache: 'no-store',
+      credentials: 'omit'
+    }, 90000);
   }
 
   var cueCtx = null;
@@ -52,8 +58,8 @@
     return fetch(url, opts).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw (done ? new Error('timeout') : e); });
   }
 
-  function grabAudio(url) {
-    return fetchT(url, {}, 90000).then(function (r) {
+  function grabAudio(text) {
+    return voiceRequest(text).then(function (r) {
       var ct = r.headers.get('content-type') || '';
       if (ct.indexOf('audio') === 0) return r.blob();
       return r.text().then(function () {
@@ -142,7 +148,7 @@
     function play(text) {
       say(t('voicePreparing', ''));
       if (typeof stopListening === 'function') stopListening();
-      return grabAudio(voiceUrl(text)).then(function (blob) {
+      return grabAudio(text).then(function (blob) {
         if (currentUrl) URL.revokeObjectURL(currentUrl);
         currentUrl = URL.createObjectURL(blob);
         audio.hidden = false;
@@ -165,10 +171,10 @@
       speechActive = true;
       var item = prefetch || { text: pending.shift(), promise: null };
       prefetch = null;
-      var got = item.promise || grabAudio(voiceUrl(item.text));
+      var got = item.promise || grabAudio(item.text);
       if (pending.length) {
         var nt = pending.shift();
-        prefetch = { text: nt, promise: grabAudio(voiceUrl(nt)).catch(function () { return null; }) };
+        prefetch = { text: nt, promise: grabAudio(nt).catch(function () { return null; }) };
       }
       say(t('voicePreparing', ''));
       if (typeof stopListening === 'function') stopListening();
@@ -206,7 +212,9 @@
       return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ text: text, sid: sidFor(), stream: true, mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 })
+        body: JSON.stringify({ text: text, sid: sidFor(), stream: true, mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 }),
+        cache: 'no-store',
+        credentials: 'omit'
       }, 20000).then(function (res) {
         if (res.status === 429) { var e = new Error('limit'); e.code = 'limit'; throw e; }
         if (!res.ok || !res.body || !res.body.getReader) throw new Error('nostream');
@@ -250,7 +258,9 @@
       return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ text: text, sid: sidFor(), mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 })
+        body: JSON.stringify({ text: text, sid: sidFor(), mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 }),
+        cache: 'no-store',
+        credentials: 'omit'
       }, 15000).then(function (r) {
         if (r.status === 429) { var e = new Error('limit'); e.code = 'limit'; throw e; }
         return r.json();
@@ -324,6 +334,42 @@
           say(err && err.code === 'tts' ? t('voiceUnavailable', '') : t('replayFail', ''), true);
         });
     });
+
+    var wipeBtn = document.getElementById('wipe');
+    if (wipeBtn) {
+      wipeBtn.addEventListener('click', function () {
+        var ids = [];
+        try { ids.push(sid()); } catch (e0) {}
+        if (callSid) ids.push(callSid);
+        if (inCall) { try { endCall(false); } catch (e1) {} }
+        for (var wi = 0; wi < ids.length; wi++) {
+          (function (one) {
+            try {
+              fetchT(API + '/wipe', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ sid: one }),
+                cache: 'no-store',
+                credentials: 'omit'
+              }, 15000).catch(function () {});
+            } catch (e2) {}
+          })(ids[wi]);
+        }
+        try { audio.pause(); } catch (e3) {}
+        pending.length = 0;
+        speechActive = false;
+        spokeAny = false;
+        lastReply = '';
+        replayBtn.disabled = true;
+        stopBtn.disabled = true;
+        audio.hidden = true;
+        if (currentUrl) { try { URL.revokeObjectURL(currentUrl); } catch (e4) {} currentUrl = null; }
+        while (log.children.length > 1) { log.removeChild(log.lastChild); }
+        try { sessionStorage.removeItem('sxp_sid'); } catch (e5) {}
+        say(t('wipeDone', ''));
+        try { box.focus(); } catch (e6) {}
+      });
+    }
 
     stopBtn.addEventListener('click', function () {
       audio.pause();
