@@ -473,19 +473,64 @@
         if (ring) { try { ring.load(); ring.currentTime = 0; var pr = ring.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e2) {} }
       }
 
+      var meter = { active: false, ctx: null, analyser: null, stream: null, lastLoud: 0, spoke: false };
+
+      function startMeter() {
+        if (meter.active || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          meter.ctx = new AC();
+          var src = meter.ctx.createMediaStreamSource(stream);
+          meter.analyser = meter.ctx.createAnalyser();
+          meter.analyser.fftSize = 512;
+          src.connect(meter.analyser);
+          meter.stream = stream;
+          meter.active = true;
+          loop();
+        }).catch(function () {});
+      }
+
+      function stopMeter() {
+        meter.active = false;
+        if (meter.stream) { try { meter.stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
+        if (meter.ctx) { try { meter.ctx.close(); } catch (e2) {} }
+        meter.ctx = null; meter.analyser = null; meter.stream = null;
+      }
+
+      function loop() {
+        if (!meter.active) return;
+        var buf = new Uint8Array(meter.analyser.fftSize);
+        meter.analyser.getByteTimeDomainData(buf);
+        var peak = 0;
+        for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i] - 128); if (v > peak) peak = v; }
+        var loud = peak > 14;
+        if (callRing && !speechActive) callRing.style.setProperty('--lvl', String(0.72 + Math.min(peak, 60) / 160));
+        var now = performance.now();
+        if (loud) {
+          meter.lastLoud = now;
+          meter.spoke = true;
+          setState('listen');
+        } else if (meter.spoke && now - meter.lastLoud > 180 && !speechActive && !busy) {
+          meter.spoke = false;
+          if (typeof stopListening === 'function') stopListening();
+        }
+        requestAnimationFrame(loop);
+      }
+
       function beginCall() {
         callMode = true;
         callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
         setCall(true);
         say(t('callStarting', ''));
         unlockAudio();
-        startMeter();
         ringTimer = setTimeout(function () {
           stopRing();
           if (!callMode) return;
           announceOnce(t('callConnected', ''));
           startListen();
         }, 7000);
+        try { startMeter(); } catch (e3) {}
       }
       if (callBtn) {
         callBtn.addEventListener('click', function () {
