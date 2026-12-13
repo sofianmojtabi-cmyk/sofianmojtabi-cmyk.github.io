@@ -23,7 +23,7 @@
   function voiceRequest(text) {
     return fetchT(API + '/webvoice', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify({ text: String(text).slice(0, 400) }),
       cache: 'no-store',
       credentials: 'omit'
@@ -241,7 +241,7 @@
     function voiceStream(text) {
       return fetchT(API + '/webvoice', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify({ text: String(text).slice(0, 1200), sid: sidFor(), call: inCall ? 1 : 0, stream: '1' }),
         cache: 'no-store',
         credentials: 'omit'
@@ -436,7 +436,7 @@
             try {
               fetchT(API + '/wipe', {
                 method: 'POST',
-                headers: { 'content-type': 'application/json' },
+                headers: { 'content-type': 'text/plain;charset=UTF-8' },
                 body: JSON.stringify({ sid: one }),
                 cache: 'no-store',
                 credentials: 'omit'
