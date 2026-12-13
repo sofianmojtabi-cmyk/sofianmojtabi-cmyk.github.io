@@ -155,8 +155,12 @@
       }
       function setCall(on) {
         if (!callBtn) return;
+        var label = on ? t('callEnd', 'End call') : t('callLabel', 'Voice call');
         callBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        callBtn.textContent = on ? t('callEnd', 'End') : t('callLabel', 'Voice call');
+        callBtn.textContent = label;
+        callBtn.setAttribute('aria-label', label);
+        if (on) document.body.classList.add('incall');
+        else document.body.classList.remove('incall');
       }
       if (mic) mic.hidden = false;
       if (callBtn) callBtn.hidden = false;

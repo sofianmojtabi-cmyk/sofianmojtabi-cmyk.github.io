@@ -130,3 +130,7 @@ html[dir="rtl"] .waysin a{border-left:2px solid var(--line);border-right:8px sol
 .waysin a:hover{background:#fff;border-color:var(--gold)}
 .waysin-title{display:block;font-size:1.25rem;font-weight:900;color:var(--green-dk)}
 .waysin-note{display:block;color:var(--ink-soft);margin-top:.2rem}
+body.incall .log{display:none}
+body.incall .callbar{background:var(--green-dk);border-color:var(--green-dk)}
+body.incall .callbar #call{background:var(--terra);border-color:#6d2317}
+body.incall .callnote{color:#e8e2d5}
