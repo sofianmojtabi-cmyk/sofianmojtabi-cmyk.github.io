@@ -365,6 +365,7 @@
         pending.length = 0;
         speechActive = false;
         spokeAny = false;
+        stopMeter();
         announceOnce(t('callEnded', ''));
       }
 
@@ -450,9 +451,65 @@
         });
       }
 
+      var meter = { active: false, ctx: null, analyser: null, stream: null, lastLoud: 0, spoke: false, opening: false };
+
+      function playOpening() {
+        if (speechActive || busy || !callMode) return;
+        meter.opening = true;
+        if (typeof stopListening === 'function') stopListening();
+        if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
+        audio.hidden = false;
+        audio.src = '/assets/opening.ogg';
+        audio.play().catch(function () { audio.src = ''; meter.opening = false; cue(); });
+        audio.onended = function () { meter.opening = false; };
+      }
+
+      function startMeter() {
+        if (meter.active || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          meter.ctx = new AC();
+          var src = meter.ctx.createMediaStreamSource(stream);
+          meter.analyser = meter.ctx.createAnalyser();
+          meter.analyser.fftSize = 512;
+          src.connect(meter.analyser);
+          meter.stream = stream;
+          meter.active = true;
+          loop();
+        }).catch(function () {});
+      }
+
+      function stopMeter() {
+        meter.active = false;
+        if (meter.stream) { try { meter.stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
+        if (meter.ctx) { try { meter.ctx.close(); } catch (e2) {} }
+        meter.ctx = null; meter.analyser = null; meter.stream = null;
+      }
+
+      function loop() {
+        if (!meter.active) return;
+        var buf = new Uint8Array(meter.analyser.fftSize);
+        meter.analyser.getByteTimeDomainData(buf);
+        var peak = 0;
+        for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i] - 128); if (v > peak) peak = v; }
+        var loud = peak > 14;
+        var now = performance.now();
+        if (loud) {
+          meter.lastLoud = now;
+          meter.spoke = true;
+          if (meter.opening) { try { audio.pause(); } catch (e3) {} meter.opening = false; if (callMode) setTimeout(function () { try { rec.start(); } catch (e4) {} }, 150); }
+        } else if (meter.spoke && now - meter.lastLoud > 180 && !speechActive && !busy && !meter.opening) {
+          meter.spoke = false;
+          playOpening();
+        }
+        requestAnimationFrame(loop);
+      }
+
       function beginCall() {
         callMode = true;
         callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        startMeter();
 
         setCall(true);
         say(t('callStarting', ''));
