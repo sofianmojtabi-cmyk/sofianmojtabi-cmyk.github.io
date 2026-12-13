@@ -549,6 +549,7 @@
       lookStatus.textContent = '';
       lookStatus.className = 'status';
       lookAudio.hidden = false;
+      try { lookAudio.load(); } catch (e1) {}
       var p = lookAudio.play();
       if (p && p.catch) {
         p.catch(function () {
