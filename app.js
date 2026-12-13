@@ -160,6 +160,7 @@
     }
 
     var prefetch = null;
+    var voiceFailed = false;
 
     function speakQueue() {
       if (!pending.length && !prefetch) {
@@ -190,7 +191,7 @@
         audio.play().catch(function () {});
         audio.onended = function () { speakQueue(); };
       }).catch(function (err) {
-        if (err && err.code === 'tts') say(t('voiceUnavailable', ''), true);
+        if (err && err.code === 'tts') { voiceFailed = true; say(t('voiceUnavailable', ''), true); }
         speakQueue();
       });
     }
@@ -282,7 +283,7 @@
           replayBtn.disabled = false;
           add('bot', t('botLabel', 'مساعد مغربي'), reply);
           say(t('answered', '...'));
-          return drained().then(function () { say(t('voiceOk', '')); });
+          return drained().then(function () { if (!voiceFailed) say(t('voiceOk', '')); voiceFailed = false; });
         })
         .catch(function (err) {
           if (err && err.code === 'limit') {
