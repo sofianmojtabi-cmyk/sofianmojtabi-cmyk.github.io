@@ -58,6 +58,13 @@
     return fetch(url, opts).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw (done ? new Error('timeout') : e); });
   }
 
+  function buzz(pattern) {
+    try {
+      if (!navigator || typeof navigator.vibrate !== 'function') return false;
+      return navigator.vibrate(pattern);
+    } catch (e) { return false; }
+  }
+
   var localVoice = null;
   function speakLocal(line) {
     try {
@@ -255,6 +262,7 @@
         stopBtn.disabled = false;
         replayBtn.disabled = false;
         setState('speak');
+        buzz([40, 70, 40]);
         audio.play().catch(function () {});
         audio.onended = function () { speakQueue(); };
       }).catch(function (err) {
@@ -642,12 +650,14 @@
         speechActive = false;
         spokeAny = false;
         stopMeter();
+        buzz(250);
         announceOnce(t('callEnded', ''));
       }
 
       rec.onstart = function () {
         listening = true;
         setMic(true);
+        buzz(60);
         try { startMeter(); } catch (e0) {}
         say(t('micListening', ''));
       };
@@ -777,6 +787,7 @@
           };
           mr.start(200);
           setMic(true);
+          buzz(60);
           if (mic) { mic.textContent = t('micOn', ''); mic.setAttribute('aria-label', t('micOn', '')); }
           say(t('micListening', ''));
           recWatch(stream);
@@ -931,6 +942,7 @@
         callSid = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
         setCall(true);
         say(t('callStarting', ''));
+        buzz([120, 90, 120]);
         unlockAudio();
         var greetText = t('callGreet', '');
         var greetReady = (greetText && !deviceVoice) ? voiceRequest(greetText).then(function (r) {
