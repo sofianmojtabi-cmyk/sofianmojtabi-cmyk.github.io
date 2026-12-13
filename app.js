@@ -198,7 +198,7 @@
       return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ text: text, sid: sidFor(), stream: true, mode: inCall ? 'call' : 'chat' })
+        body: JSON.stringify({ text: text, sid: sidFor(), stream: true, mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 })
       }, 20000).then(function (res) {
         if (res.status === 429) { var e = new Error('limit'); e.code = 'limit'; throw e; }
         if (!res.ok || !res.body || !res.body.getReader) throw new Error('nostream');
@@ -242,7 +242,7 @@
       return fetchT(API + '/webchat', {
         method: 'POST',
         headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ text: text, sid: sidFor(), mode: inCall ? 'call' : 'chat' })
+        body: JSON.stringify({ text: text, sid: sidFor(), mode: inCall ? 'call' : 'chat', call: inCall ? 1 : 0 })
       }, 15000).then(function (r) {
         if (r.status === 429) { var e = new Error('limit'); e.code = 'limit'; throw e; }
         return r.json();
