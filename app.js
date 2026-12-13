@@ -820,7 +820,7 @@
           if (!callMode) return;
           announceOnce(t('callConnected', ''));
           startListen();
-        }, 7000);
+        }, 1600);
         try { startMeter(); } catch (e3) {}
       }
       if (callBtn) {
