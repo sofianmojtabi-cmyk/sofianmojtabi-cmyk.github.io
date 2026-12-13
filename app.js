@@ -347,21 +347,16 @@
     var lookAudio = document.getElementById('look-audio');
     var card = document.querySelector('#look .card');
     lookBtn.addEventListener('click', function () {
-      var text = card ? card.innerText.replace(/\s+/g, ' ').trim() : '';
-      if (!text) return;
-      lookStatus.textContent = t('preparing', '…');
+      lookStatus.textContent = '';
       lookStatus.className = 'status';
-      grabAudio(voiceUrl(text))
-        .then(function (blob) {
-          lookAudio.hidden = false;
-          lookAudio.src = URL.createObjectURL(blob);
-          lookStatus.textContent = t('ready', '');
-          return lookAudio.play();
-        })
-        .catch(function () {
+      lookAudio.hidden = false;
+      var p = lookAudio.play();
+      if (p && p.catch) {
+        p.catch(function () {
           lookStatus.textContent = t('speakFail', '');
           lookStatus.className = 'status err';
         });
+      }
     });
   }
 })();
