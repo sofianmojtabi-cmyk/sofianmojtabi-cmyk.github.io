@@ -491,6 +491,11 @@
       var finalText = '';
 
       function setMic(on) {
+        var ms = document.getElementById('mic-state');
+        if (ms) {
+          var want = on ? t('micOpen', '') : t('micClosed', '');
+          if (ms.textContent !== want) ms.textContent = want;
+        }
         if (!mic) return;
         mic.setAttribute('aria-pressed', on ? 'true' : 'false');
         mic.textContent = on ? t('micStop', 'Stop') : t('mic', 'Speak');
@@ -531,7 +536,11 @@
         callSid = null;
         setCall(false);
         stopRing();
+        try { rec.abort(); } catch (e) {}
         try { rec.stop(); } catch (e) {}
+        if (recorder.mr) { recStop(false); }
+        listening = false;
+        setMic(false);
         try { audio.pause(); } catch (e) {}
         pending.length = 0;
         speechActive = false;
@@ -732,6 +741,7 @@
       }
 
       function startListen() {
+        if (!callMode) return;
         if (window.SpeechRecognition || window.webkitSpeechRecognition) { startRecogniser(); return; }
         if (recSupported()) { recStart(); return; }
         say(t('micUnsupported', ''), true);
@@ -740,7 +750,7 @@
         mic.addEventListener('click', function () {
           if (recorder.mr) { recStop(true); return; }
           if (listening) { rec.stop(); return; }
-          if (callMode) { callMode = false; setCall(false); }
+          if (!callMode) { if (callBtn) { callBtn.click(); } return; }
           startListen();
         });
       }
