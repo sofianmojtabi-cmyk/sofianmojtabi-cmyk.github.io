@@ -578,6 +578,8 @@
       btn.addEventListener('click', function () {
         var el = document.getElementById(btn.getAttribute('data-play-audio'));
         if (!el) return;
+        var others = document.querySelectorAll('audio');
+        for (var k = 0; k < others.length; k++) { if (others[k] !== el) { try { others[k].pause(); } catch (e0) {} } }
         el.hidden = false;
         var p = el.play();
         if (p && p.catch) p.catch(function () {});
@@ -593,6 +595,8 @@
     lookBtn.addEventListener('click', function () {
       lookStatus.textContent = '';
       lookStatus.className = 'status';
+      var others2 = document.querySelectorAll('audio');
+      for (var k2 = 0; k2 < others2.length; k2++) { if (others2[k2] !== lookAudio) { try { others2[k2].pause(); } catch (e2) {} } }
       lookAudio.hidden = false;
       try { lookAudio.load(); } catch (e1) {}
       var p = lookAudio.play();
