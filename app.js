@@ -153,6 +153,8 @@
     var stopBtn = document.getElementById('stop');
     var statusEl = document.getElementById('status');
     var audio = document.getElementById('audio');
+    var photoBtn = document.getElementById('photo');
+    var photoFile = document.getElementById('photo-file');
     var botLabel = document.querySelector('.msg.bot .who');
     var lastReply = '';
     var currentUrl = null;
@@ -523,6 +525,88 @@
         try { sessionStorage.removeItem('sxp_sid'); } catch (e5) {}
         say(t('wipeDone', ''));
         try { box.focus(); } catch (e6) {}
+      });
+    }
+
+    function shrinkImage(file) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function () {
+          var max = 1400;
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var scale = Math.min(1, max / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          resolve(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+        };
+        img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} reject(new Error('decode')); };
+        img.src = url;
+      });
+    }
+
+    function askPhoto(file) {
+      if (busy || !file) return;
+      busy = true;
+      sendBtn.disabled = true;
+      add('user', t('youLabel', ''), t('photoUser', ''));
+      say(t('photoSending', ''));
+      setState('think');
+      cue();
+      shrinkImage(file)
+        .then(function (b64) {
+          say(t('photoWait', ''));
+          return fetchT(API + '/webphoto', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ image: b64, mime: 'image/jpeg', sid: sidFor() }),
+            cache: 'no-store',
+            credentials: 'omit'
+          }, 90000);
+        })
+        .then(function (r) {
+          if (r.status === 429) { var e1 = new Error('limit'); e1.code = 'limit'; throw e1; }
+          if (r.status === 413) { var e2 = new Error('big'); e2.code = 'big'; throw e2; }
+          return r.json();
+        })
+        .then(function (d) {
+          var reply = (d && d.ok && d.reply) ? String(d.reply) : '';
+          if (!reply) throw new Error((d && d.error) || 'empty');
+          lastReply = reply;
+          add('bot', t('botLabel', ''), reply);
+          say(t('answered', ''));
+          return speakReply(reply).then(function () {
+            if (!voiceFailed) say(t('voiceOk', ''));
+            voiceFailed = false;
+          }).catch(function (err2) {
+            if (err2 && err2.code === 'local') return;
+            voiceFailed = true;
+            say(t('voiceUnavailable', ''), true);
+          });
+        })
+        .catch(function (err) {
+          say(err && err.code === 'limit' ? t('tooMany', '') : err && err.code === 'big' ? t('photoSize', '') : t('photoFail', ''), true);
+        })
+        .then(function () {
+          busy = false;
+          sendBtn.disabled = false;
+          setState('');
+          var a = document.activeElement;
+          if (a === document.body || (form && form.contains(a))) box.focus();
+        });
+    }
+
+    if (photoBtn && photoFile) {
+      photoBtn.addEventListener('click', function () {
+        try { photoFile.click(); } catch (e) {}
+      });
+      photoFile.addEventListener('change', function () {
+        var f = photoFile.files && photoFile.files[0];
+        try { photoFile.value = ''; } catch (e) {}
+        if (f) askPhoto(f);
       });
     }
 

@@ -6,7 +6,7 @@
 <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="pragma" content="no-cache">
 <meta name="robots" content="noindex, nofollow">
-<meta name="x-build" content="84">
+<meta name="x-build" content="85">
 <title>محادثة مساعد مغربي — استهلاك بلا ما تستهلك</title>
 <meta name="description" content="مساعد مغربي">
 <link rel="canonical" href="https://sofianmojtabi-cmyk.github.io/ar/bot.html">
@@ -66,8 +66,10 @@
         <div class="row">
           <button type="submit" id="send">أرسل الرسالة</button>
           <button type="button" class="alt" id="mic" aria-pressed="false" hidden>تحدّث معه</button>
+          <button type="button" class="alt" id="photo">أرسل صورة</button>
           <button type="button" class="alt" id="stop" disabled>أوقف الصوت</button>
         </div>
+        <input type="file" id="photo-file" class="sr-only" accept="image/*" aria-label="أرسل صورة">
         <p class="status" id="status" role="status" aria-live="polite"></p>
         <p class="mic-state" id="mic-state" role="status" aria-live="polite">الميكروفون مغلق الآن.</p>
       </form>
@@ -105,7 +107,7 @@
 
 </main>
 <script src="/lang.78f1c3a1.js"></script>
-<script id="i18n" type="application/json">{"thinking": "أجيب…", "answered": "وصل الجواب.", "answeredBusy": "وصل الجواب، لكن كان مشغولًا قليلًا.", "voiceOk": "وصل الجواب. يمكنك إعادة سماعه.", "voiceFail": "الجواب مكتوب أعلاه، لكن الصوت لم يعمل الآن. يمكنك الضغط على «أعد سماع الجواب».", "netFail": "لم أصل إلى مساعد مغربي. تحقق من الإنترنت وحاول مرة أخرى.", "emptyWarn": "اكتب رسالة قبل الإرسال.", "replaying": "أعيد…", "replayed": "ها هو.", "replayFail": "لم أستطع إعادة الصوت الآن.", "stopped": "أوقفت الصوت.", "preparing": "أُهيّئ…", "ready": "ها هو.", "speakFail": "الصوت لم يعمل الآن. حاول بعد قليل.", "mic": "تحدّث معه", "micListening": "أسمعك… تحدّث الآن.", "micStop": "أوقف الاستماع", "micDenied": "لم أصل إلى الميكروفون. اسمح بالإذن، أو اكتب في الصندوق.", "micUnsupported": "المتصفح لا يدعم التعرف على الصوت. اكتب في الصندوق.", "micHeard": "سمعتك:", "voiceTap": "الجواب جاهز. اضغط «أعد سماع الجواب».", "sample_btn": "اسمع كيف يجيب مساعد مغربي", "sample_note": "تسجيل، لا مباشر.", "sample_audio": "تسجيل صوتي: مساعد مغربي يجيب على سؤال", "voiceUnavailable": "الصوت غير متوفر الآن. الجواب مكتوب أعلاه.", "tooMany": "لم أستطع الجواب الآن. حاول بعد قليل.", "voicePreparing": "الصوت يُهيّأ…", "youLabel": "أنت", "wipeDone": "مُسحت المحادثة من هذه الصفحة.", "micSending": "أسمعك… أحوّل الصوت إلى نص.", "micHeardNothing": "لم أسمع شيئاً. اضغط «تحدّث معه» مرة أخرى وتحدّث.", "micRepeat": "لم أفهم جيداً. أعد قولها.", "micOpen": "الميكروفون مفتوح الآن. تحدّث.", "micClosed": "الميكروفون مغلق الآن.", "voiceMode": "صوت الهاتف", "voiceModeOn": "صوت الهاتف مفعّل. الجواب يأتي سريعاً.", "voiceModeOff": "صوتها أجمل، لكنه يأتي أبطأ قليلاً.", "micOn": "أسمع", "playAnswer": "اسمع الجواب", "voiceNoPlay": "الصوت لم يعمل"}</script>
-<script src="/app.cb5d4864.js"></script>
+<script id="i18n" type="application/json">{"thinking": "أجيب…", "answered": "وصل الجواب.", "answeredBusy": "وصل الجواب، لكن كان مشغولًا قليلًا.", "voiceOk": "وصل الجواب. يمكنك إعادة سماعه.", "voiceFail": "الجواب مكتوب أعلاه، لكن الصوت لم يعمل الآن. يمكنك الضغط على «أعد سماع الجواب».", "netFail": "لم أصل إلى مساعد مغربي. تحقق من الإنترنت وحاول مرة أخرى.", "emptyWarn": "اكتب رسالة قبل الإرسال.", "replaying": "أعيد…", "replayed": "ها هو.", "replayFail": "لم أستطع إعادة الصوت الآن.", "stopped": "أوقفت الصوت.", "preparing": "أُهيّئ…", "ready": "ها هو.", "speakFail": "الصوت لم يعمل الآن. حاول بعد قليل.", "mic": "تحدّث معه", "micListening": "أسمعك… تحدّث الآن.", "micStop": "أوقف الاستماع", "micDenied": "لم أصل إلى الميكروفون. اسمح بالإذن، أو اكتب في الصندوق.", "micUnsupported": "المتصفح لا يدعم التعرف على الصوت. اكتب في الصندوق.", "micHeard": "سمعتك:", "voiceTap": "الجواب جاهز. اضغط «أعد سماع الجواب».", "sample_btn": "اسمع كيف يجيب مساعد مغربي", "sample_note": "تسجيل، لا مباشر.", "sample_audio": "تسجيل صوتي: مساعد مغربي يجيب على سؤال", "voiceUnavailable": "الصوت غير متوفر الآن. الجواب مكتوب أعلاه.", "tooMany": "لم أستطع الجواب الآن. حاول بعد قليل.", "voicePreparing": "الصوت يُهيّأ…", "youLabel": "أنت", "wipeDone": "مُسحت المحادثة من هذه الصفحة.", "micSending": "أسمعك… أحوّل الصوت إلى نص.", "micHeardNothing": "لم أسمع شيئاً. اضغط «تحدّث معه» مرة أخرى وتحدّث.", "micRepeat": "لم أفهم جيداً. أعد قولها.", "micOpen": "الميكروفون مفتوح الآن. تحدّث.", "micClosed": "الميكروفون مغلق الآن.", "voiceMode": "صوت الهاتف", "voiceModeOn": "صوت الهاتف مفعّل. الجواب يأتي سريعاً.", "voiceModeOff": "صوتها أجمل، لكنه يأتي أبطأ قليلاً.", "micOn": "أسمع", "playAnswer": "اسمع الجواب", "voiceNoPlay": "الصوت لم يعمل", "photoBtn": "أرسل صورة", "photoUser": "صورة", "photoSending": "أرسل الصورة…", "photoFail": "لم أستطع قراءة هذه الصورة. حاول مرة أخرى.", "photoSize": "الصورة كبيرة جداً. جرّب واحدة أصغر.", "photoWait": "أنظر في الصورة…"}</script>
+<script src="/app.e5437e47.js"></script>
 </body>
 </html>
