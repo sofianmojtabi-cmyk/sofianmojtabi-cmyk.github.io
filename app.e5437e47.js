@@ -153,6 +153,23 @@
     var stopBtn = document.getElementById('stop');
     var statusEl = document.getElementById('status');
     var audio = document.getElementById('audio');
+    var audioUnlocked = false;
+    var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
+    function unlockAudio() {
+      if (audioUnlocked || !audio) return;
+      try {
+        var keepEnd = audio.onended;
+        audio.onended = null;
+        audio.muted = true;
+        audio.src = SILENT;
+        var p = audio.play();
+        if (p && p.then) { p.then(function () { audioUnlocked = true; }).catch(function () {}); }
+        setTimeout(function () {
+          try { audio.pause(); } catch (e1) {}
+          try { audio.muted = false; audio.onended = keepEnd; } catch (e2) {}
+        }, 160);
+      } catch (e0) {}
+    }
     var photoBtn = document.getElementById('photo');
     var photoFile = document.getElementById('photo-file');
     var botLabel = document.querySelector('.msg.bot .who');
@@ -475,10 +492,12 @@
         });
     }
 
+    form.addEventListener('click', unlockAudio, true);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = (box.value || '').trim();
       if (!v) { say(t('emptyWarn', ''), true); box.focus(); return; }
+      unlockAudio();
       ask(v);
     });
 
